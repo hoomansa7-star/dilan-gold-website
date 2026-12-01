@@ -69,13 +69,13 @@ function showToast(message) {
   setTimeout(() => el.remove(), 3400);
 }
 
-/* --- Theme & Mobile Nav --- */
+/* --- Theme & Mobile Nav (Light Porcelain White Default) --- */
 function toggleTheme() {
   const root = document.documentElement;
   const isDark = root.classList.toggle('dark');
   const label = document.getElementById('theme-label');
-  if (label) label.textContent = isDark ? 'تم روز' : 'تم شب';
-  localStorage.setItem('dilan_theme', isDark ? 'dark' : 'light');
+  if (label) label.textContent = isDark ? 'تم سفید' : 'تم شب';
+  localStorage.setItem('dilan_theme_v2', isDark ? 'dark' : 'light');
 }
 
 function toggleMobileNav(forceState) {
@@ -420,7 +420,7 @@ function switchStudioTab(tabName) {
 /* --- Laser Nameplate Studio --- */
 function updateLaserStudio() {
   const text = (document.getElementById('laser-text-input')?.value || '').trim() || 'دیلان';
-  const fontStyle = document.getElementById('laser-font-select')?.value || 'nastaliq';
+  const fontStyle = document.getElementById('laser-font-select')?.value || 'modern';
   const motifKey = document.getElementById('laser-motif-select')?.value || 'olive';
   const chain = document.getElementById('laser-chain-select')?.value || 'زنجیر ظریف ونیزی';
   const weight = parseFloat(document.getElementById('laser-weight-range')?.value || '1.65');
@@ -963,11 +963,11 @@ function initScrollReveal() {
 
 /* --- Initialize Everything --- */
 document.addEventListener('DOMContentLoaded', () => {
-  const savedTheme = localStorage.getItem('dilan_theme');
-  if (savedTheme === 'light') {
-    document.documentElement.classList.remove('dark');
+  const savedTheme = localStorage.getItem('dilan_theme_v2');
+  if (savedTheme === 'dark') {
+    document.documentElement.classList.add('dark');
     const lbl = document.getElementById('theme-label');
-    if (lbl) lbl.textContent = 'تم شب';
+    if (lbl) lbl.textContent = 'تم سفید';
   }
   syncHeaderMarketUI();
   renderCategories();
