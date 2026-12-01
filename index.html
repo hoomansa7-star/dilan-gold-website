@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A0908">
+  <title>گالری طلا دیلان | فروش مستقیم و بنکداری طلای ۱۸ عیار از کارگاه با ۵٪ اجرت</title>
+  <meta name="description" content="گالری و کارگاه تخصصی طلای دیلان در بازار بزرگ تهران (پاساژ دلگشا، پلاک ۸۴) — تولید به مصرف طلای ۱۸ عیار، طلای لیزری سفارشی، بنکداری همکار و شمش استاندارد با ۵٪ اجرت بدون مالیات.">
+  <link rel="icon" type="image/png" href="assets/images/dilan-logo-gold.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- 1. TOP LIVE MARKET BAR -->
+  <div class="market-bar">
+    <div class="container market-bar-inner">
+      <div class="ticker-scroll">
+        <div class="ticker-pill">
+          <span id="market-sync-dot" class="sync-dot" aria-hidden="true"></span>
+          <span class="ticker-label">تابلوی نرخ دیلان:</span>
+        </div>
+
+        <div class="ticker-pill">
+          <span class="ticker-label">۱۸ عیار (۷۵۰):</span>
+          <span id="ticker-gram18" class="ticker-updating tnum">در حال بروزرسانی</span>
+        </div>
+        <span class="ticker-sep hide-mobile" aria-hidden="true"></span>
+
+        <div class="ticker-pill hide-mobile">
+          <span class="ticker-label">خرید ۱۸:</span>
+          <span id="ticker-buy18" class="ticker-updating tnum">در حال بروزرسانی</span>
+        </div>
+        <span class="ticker-sep hide-mobile" aria-hidden="true"></span>
+
+        <div class="ticker-pill hide-mobile">
+          <span class="ticker-label">مظنه آبشده:</span>
+          <span id="ticker-abshodeh" class="ticker-updating tnum">در حال بروزرسانی</span>
+        </div>
+        <span class="ticker-sep hide-mobile" aria-hidden="true"></span>
+
+        <div class="ticker-pill hide-mobile">
+          <span class="ticker-label">سکه امامی:</span>
+          <span id="ticker-coin" class="ticker-updating tnum">در حال بروزرسانی</span>
+        </div>
+      </div>
+
+      <div class="market-controls">
+        <button type="button" class="rate-edit-btn" onclick="openModal('rate-modal')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span id="rate-btn-text">نرخ دستی / بروزرسانی</span>
+        </button>
+
+        <div class="mode-switch" role="group" aria-label="انتخاب نوع خرید">
+          <button type="button" id="mode-retail-btn" class="mode-btn active" onclick="setPurchaseMode('retail')">خریدار تکی (۵٪)</button>
+          <button type="button" id="mode-b2b-btn" class="mode-btn" onclick="setPurchaseMode('b2b')">بنکداری همکار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. STICKY ARCHITECTURAL HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup">
+        <div class="brand-logo-wrap">
+          <img src="assets/images/dilan-logo-gold.png" alt="لوگوی طلایی گالری دیلان" class="logo-img logo-dark-only">
+          <img src="assets/images/dilan-logo-black.png" alt="لوگوی مشکی گالری دیلان" class="logo-img logo-light-only">
+        </div>
+        <div class="brand-text-group">
+          <span class="brand-title">گالری طلا دیلان</span>
+          <span class="brand-subtitle">DILAN • TEHRAN</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="منوی اصلی">
+        <a href="#categories" class="nav-link">دسته‌بندی</a>
+        <a href="#catalog" class="nav-link">ویترین آثار</a>
+        <a href="#studio" class="nav-link" onclick="switchStudioTab('laser')">طلای لیزری</a>
+        <a href="#studio" class="nav-link" onclick="switchStudioTab('calculator')">ماشین‌حساب ۵٪</a>
+        <a href="#studio" class="nav-link" onclick="switchStudioTab('stack')">ست‌ساز</a>
+        <a href="#wholesale" class="nav-link">بنکداری</a>
+        <a href="#contact" class="nav-link">نشانی بازار</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn hide-mobile" onclick="openModal('sizer-modal')" title="تعیین سایز دقیق انگشتر">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="14" r="7"/><path d="M9 5l3-3 3 3-1.5 2h-3L9 5Z"/></svg>
+          <span>سایز انگشتر</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="تغییر تم روز و شب" title="تغییر تم شب مخملی / روز عاجی">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="hide-mobile" id="theme-label">تم روز</span>
+        </button>
+
+        <button type="button" class="icon-btn cart-trigger" onclick="toggleCartDrawer(true)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="hide-mobile">لیست استعلام</span>
+          <span id="header-cart-weight" class="cart-weight-badge tnum">۰.۰۰۰ گرم</span>
+          <span id="header-cart-count" class="cart-count-pill tnum">۰</span>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" onclick="toggleMobileNav()" aria-label="منوی موبایل">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer">
+      <div class="mobile-nav-links">
+        <a href="#categories" onclick="toggleMobileNav(false)">دسته‌بندی آثار</a>
+        <a href="#catalog" onclick="toggleMobileNav(false)">ویترین زنده</a>
+        <a href="#studio" onclick="switchStudioTab('laser'); toggleMobileNav(false)">طلای لیزری و اسم</a>
+        <a href="#studio" onclick="switchStudioTab('calculator'); toggleMobileNav(false)">ماشین‌حساب ۵٪</a>
+        <a href="#studio" onclick="switchStudioTab('stack'); toggleMobileNav(false)">ست‌ساز هدیه</a>
+        <a href="#wholesale" onclick="toggleMobileNav(false)">بنکداری همکاران</a>
+        <button type="button" onclick="openModal('sizer-modal'); toggleMobileNav(false)">تعیین سایز انگشتر</button>
+        <a href="#contact" onclick="toggleMobileNav(false)">نشانی بازار بزرگ</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- 3. EDITORIAL ASYMMETRIC HERO -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="editorial-kicker">
+            تهران • بازار بزرگ • پاساژ دلگشا، طبقه سوم، پلاک ۸۴
+          </span>
+
+          <h1 class="hero-headline">
+            اصالتِ زر، مستقیم از کارگاه —
+            <span class="gold-ink">تنها با ۵ درصد اجرت ساخت</span>
+          </h1>
+
+          <p class="hero-lead">
+            در گالری طلای دیلان، هر قطعه از طراحی تا برش لیزر و پرداخت نهایی در کارگاه اختصاصی ما ساخته می‌شود؛ بدون واسطه، بدون مالیات اضافه برای خریداران شخصی، و همراه با تأمین مستمر و وزن دقیق برای همکاران بنکدار.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#catalog" class="btn btn-primary">
+              <span>ورود به ویترین و گالری</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+            </a>
+            <a href="#studio" class="btn btn-outline" onclick="switchStudioTab('laser')">
+              <span>طراحی پلاک لیزری و محاسبه ۵٪</span>
+            </a>
+          </div>
+
+          <div class="hero-manifesto-strip">
+            <div class="manifesto-item">
+              <div class="manifesto-num">I</div>
+              <div class="manifesto-val tnum" id="hero-wage-stat">اجرت ۵٪</div>
+              <div class="manifesto-sub">مستقیم کارگاهی</div>
+            </div>
+            <div class="manifesto-item">
+              <div class="manifesto-num">II</div>
+              <div class="manifesto-val tnum">بدون مالیات</div>
+              <div class="manifesto-sub">صفر هزینه پنهان</div>
+            </div>
+            <div class="manifesto-item">
+              <div class="manifesto-num">III</div>
+              <div class="manifesto-val tnum">عیار ۷۵۰</div>
+              <div class="manifesto-sub">انگ استاندارد اتحادیه</div>
+            </div>
+            <div class="manifesto-item">
+              <div class="manifesto-num">IV</div>
+              <div class="manifesto-val">ارسال بیمه‌شده</div>
+              <div class="manifesto-sub">تهران و سراسر کشور</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <img id="hero-main-img" src="assets/images/hero-editorial.jpg" alt="کلکسیون برگ زیتون طلای ۱۸ عیار گالری دیلان" class="hero-img">
+          <div class="hero-overlay-gradient"></div>
+          <div class="hero-spotlight-bar">
+            <div>
+              <div id="hero-slide-kicker" style="font-size:11px; color:#E8CA8B;">کلکسیون امضای دیلان • ۱۸ عیار</div>
+              <div id="hero-slide-title" class="font-editorial" style="font-size:19px;">طوق و بنگل برگ زیتون — ساخت کارگاه اختصاصی</div>
+            </div>
+            <div class="hero-slide-dots" role="tablist" aria-label="اسلایدر کلکسیون">
+              <button type="button" class="slide-idx-btn active tnum" onclick="selectHeroSlide(0)">۰۱</button>
+              <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(1)">۰۲</button>
+              <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(2)">۰۳</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUNNING EDITORIAL MARQUEE -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-item"><span>گالری و بنکداری طلای دیلان</span><span class="marquee-diamond"></span><span>تولید به مصرف از کارگاه اختصاصی</span><span class="marquee-diamond"></span><span>اجرت ساخت تنها ۵ درصد</span><span class="marquee-diamond"></span><span>بدون مالیات و هزینه اضافه</span><span class="marquee-diamond"></span><span>طلای لیزری و پلاک اسم سفارشی</span><span class="marquee-diamond"></span><span>بازار بزرگ تهران، پاساژ دلگشا، پلاک ۸۴</span><span class="marquee-diamond"></span></div>
+        <div class="marquee-item"><span>گالری و بنکداری طلای دیلان</span><span class="marquee-diamond"></span><span>تولید به مصرف از کارگاه اختصاصی</span><span class="marquee-diamond"></span><span>اجرت ساخت تنها ۵ درصد</span><span class="marquee-diamond"></span><span>بدون مالیات و هزینه اضافه</span><span class="marquee-diamond"></span><span>طلای لیزری و پلاک اسم سفارشی</span><span class="marquee-diamond"></span><span>بازار بزرگ تهران، پاساژ دلگشا، پلاک ۸۴</span><span class="marquee-diamond"></span></div>
+      </div>
+    </div>
+
+    <!-- 4. ASYMMETRIC CATEGORY LOOKBOOK -->
+    <section id="categories" class="section-pad reveal">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="editorial-kicker">دسته‌بندی‌های تخصصی</span>
+            <h2 class="section-title" style="margin-top:10px;">از ظرافت برش لیزر تا شکوه دستبند و شمش</h2>
+          </div>
+          <p class="section-desc">روی هر مجموعه کلیک کنید تا آثار متناظر ویترین با مشخصات وزن، عیار و وضعیت قیمت برایتان فیلتر شوند.</p>
+        </div>
+
+        <div id="category-bento-grid" class="cat-bento"></div>
+      </div>
+    </section>
+
+    <!-- 5. LIVE CATALOG & FILTER ENGINE -->
+    <section id="catalog" class="section-pad reveal" style="padding-top: 0;">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="editorial-kicker" id="catalog-mode-eyebrow">ویترین خرده‌فروشی • اجرت کارگاهی ۵٪</span>
+            <h2 class="section-title" style="margin-top:10px;">ویترین آثار گالری دیلان</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--text-muted);" id="catalog-count-label" class="tnum">نمایش ۱۲ اثر</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openModal('rate-modal')">
+              ورود نرخ دستی / بروزرسانی
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-shell">
+          <div id="catalog-tabs" class="filter-tabs-row" role="tablist"></div>
+
+          <div class="filter-controls-row">
+            <input type="search" id="search-input" class="input-field" placeholder="جستجوی نام مدل، کد کار (مثلاً DLN-101) یا نوع تراش..." oninput="renderCatalog()">
+
+            <select id="weight-filter" class="select-field" onchange="renderCatalog()">
+              <option value="all">همه بازه‌های وزنی</option>
+              <option value="light">سبک و کادویی (زیر ۲ گرم)</option>
+              <option value="medium">میان‌وزن (۲ تا ۵ گرم)</option>
+              <option value="heavy">مجلسی و لوکس (بالای ۵ گرم)</option>
+            </select>
+
+            <select id="sort-select" class="select-field" onchange="renderCatalog()">
+              <option value="bestseller">مرتب‌سازی: آثار برگزیده</option>
+              <option value="weight-asc">سبک‌ترین وزن (کمترین گرم)</option>
+              <option value="weight-desc">سنگین‌ترین وزن</option>
+            </select>
+
+            <button type="button" id="ready-filter-btn" class="toggle-chip" onclick="toggleReadyOnly()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>آماده ارسال امروز</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="products-grid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. ATELIER INTERACTIVE STUDIO -->
+    <section id="studio" class="section-pad reveal" style="background: var(--bg-surface); border-block: 1px solid var(--border-subtle);">
+      <div class="container">
+        <div class="section-head">
+          <span class="editorial-kicker">آتلیه طراحی و شفافیت دیلان</span>
+          <h2 class="section-title">طراحی پلاک لیزری، فرمول شفاف ۵٪ و ست‌ساز هدیه</h2>
+          <p class="section-desc">متن دلخواهتان را پیش از برش لیزر مشاهده کنید، اختلاف کارگاه ۵٪ را با نرخ‌های مرسوم بازار مقایسه نمایید یا ترکیب هدیه سه تکه خودتان را بسازید.</p>
+        </div>
+
+        <div class="studio-shell">
+          <div class="studio-tabs" role="tablist">
+            <button type="button" class="studio-tab active" data-studio-tab="laser" onclick="switchStudioTab('laser')">
+              <span>استودیو پلاک اسم و طلای لیزری</span>
+            </button>
+            <button type="button" class="studio-tab" data-studio-tab="calculator" onclick="switchStudioTab('calculator')">
+              <span>ماشین‌حساب شفافیت ۵٪ و معاوضه</span>
+            </button>
+            <button type="button" class="studio-tab" data-studio-tab="stack" onclick="switchStudioTab('stack')">
+              <span>ست‌ساز هوشمند زیورآلات و کادو</span>
+            </button>
+          </div>
+
+          <!-- PANEL A: LASER STUDIO -->
+          <div id="studio-panel-laser" class="studio-panel active">
+            <div class="studio-split">
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <h3 class="font-editorial" style="margin:0; font-size:22px;">سفارش ساخت پلاک لیزری با خط اختصاصی</h3>
+                <p style="margin:0; font-size:13px; color:var(--text-secondary);">برش دقیق با لیزر فایبر کارگاه دیلان در بازار بزرگ — مناسب هدیه تولد، سالگرد، نام فرزند یا حکاکی تاریخ.</p>
+
+                <div class="form-grid-2">
+                  <div>
+                    <label class="field-label" for="laser-text-input">متن، اسم یا عبارت دلخواه</label>
+                    <input type="text" id="laser-text-input" class="input-field" value="دیلان" maxlength="18" oninput="updateLaserStudio()">
+                  </div>
+                  <div>
+                    <label class="field-label" for="laser-font-select">سبک فونت برش</label>
+                    <select id="laser-font-select" class="select-field" onchange="updateLaserStudio()">
+                      <option value="nastaliq">خط ادیتوریال کلاسیک</option>
+                      <option value="modern">مدرن هندسی فارسی</option>
+                      <option value="latin">لاتین کلاسیک (Garamond)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="laser-motif-select">نشان همراه پلاک</label>
+                    <select id="laser-motif-select" class="select-field" onchange="updateLaserStudio()">
+                      <option value="olive">برگ زیتون امضای دیلان</option>
+                      <option value="diamond">تراش الماس دیلان</option>
+                      <option value="infinity">نماد بی‌نهایت</option>
+                      <option value="crown">تاج سلطنتی</option>
+                      <option value="none">بدون نشان (فقط اسم)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="laser-chain-select">نوع اتصال / زنجیر</label>
+                    <select id="laser-chain-select" class="select-field" onchange="updateLaserStudio()">
+                      <option value="زنجیر ظریف ونیزی">گردنبند با زنجیر ظریف ونیزی</option>
+                      <option value="زنجیر رولکس">گردنبند با زنجیر رولکس</option>
+                      <option value="دستبند بند ابریشمی">دستبند بند چرمی / ابریشمی</option>
+                      <option value="پلاک تکی بدون زنجیر">فقط پلاک لیزری (بدون زنجیر)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label">
+                    <span>وزن هدف طلای ۱۸ عیار</span>
+                    <span id="laser-weight-readout" class="tnum" style="color:var(--gold-primary);">۱.۶۵ گرم (۱,۶۵۰ سوت)</span>
+                  </div>
+                  <input type="range" id="laser-weight-range" min="0.80" max="5.50" step="0.05" value="1.65" oninput="updateLaserStudio()">
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:14px; border-radius:4px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                  <div>
+                    <div style="font-size:11px; color:var(--text-muted);">برآورد قیمت نهایی (اجرت ۵٪ کارگاهی)</div>
+                    <div id="laser-price-readout" class="tnum" style="font-size:16px; font-weight:700; color:var(--gold-primary);">در حال بروزرسانی</div>
+                  </div>
+                  <button type="button" class="btn btn-primary" onclick="addCustomLaserToCart()">
+                    افزودن به لیست استعلام / پیش‌فاکتور
+                  </button>
+                </div>
+              </div>
+
+              <div class="laser-canvas">
+                <span style="position:absolute; top:16px; inset-inline-start:18px; font-size:11px; color:#A89F91;">پیش‌نمایش زنده برش لیزر فایبر ۱۸ عیار</span>
+                <svg class="laser-chain-svg" viewBox="0 0 260 90" fill="none">
+                  <path d="M10 4 Q130 85 250 4" stroke="#D4AF6A" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <circle cx="130" cy="45" r="4.5" stroke="#E8CA8B" stroke-width="1.6" fill="#090807"/>
+                </svg>
+                <div class="laser-pendant-plate">
+                  <span id="laser-motif-render" style="display:inline-flex; align-items:center; color:#E8CA8B;"></span>
+                  <span id="laser-text-render" class="laser-name-preview style-nastaliq">دیلان</span>
+                </div>
+                <div style="margin-top:22px; font-size:11.5px; color:#C8C0B2; text-align:center;" id="laser-meta-render">
+                  زنجیر ظریف ونیزی • عیار ۷۵۰ • زمان آماده‌سازی در کارگاه: ۲۴ تا ۴۸ ساعت
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL B: LIVE TRANSPARENT GOLD CALCULATOR -->
+          <div id="studio-panel-calculator" class="studio-panel">
+            <div class="studio-split">
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <h3 class="font-editorial" style="margin:0; font-size:22px;">شفافیت فرمول قیمت‌گذاری کارگاه دیلان</h3>
+                <p style="margin:0; font-size:13px; color:var(--text-secondary);">در حالت پیش‌فرض نرخ لحظه‌ای در حال همگام‌سازی است؛ در صورت تمایل می‌توانید نرخ دلخواه هر گرم ۱۸ عیار را وارد کنید تا تفاوت دقیق ریالی کارگاه دیلان را با بازار مقایسه نمایید.</p>
+
+                <div class="form-grid-2">
+                  <div>
+                    <label class="field-label" for="calc-rate-input">نرخ هر گرم ۱۸ عیار (اختیاری / تومان)</label>
+                    <input type="number" id="calc-rate-input" class="input-field tnum" value="" placeholder="در حال بروزرسانی (برای تست عدد بزنید)" step="10000" oninput="updateGoldCalculator()">
+                  </div>
+                  <div>
+                    <label class="field-label" for="calc-weight-input">وزن خالص طلا (گرم)</label>
+                    <input type="number" id="calc-weight-input" class="input-field tnum" value="5.30" step="0.01" min="0.1" oninput="updateGoldCalculator()">
+                  </div>
+                  <div>
+                    <label class="field-label" for="calc-carat-select">عیار قطعه</label>
+                    <select id="calc-carat-select" class="select-field" onchange="updateGoldCalculator()">
+                      <option value="750">۱۸ عیار استاندارد (۷۵۰)</option>
+                      <option value="900">۲۱ عیار (۹۰۰)</option>
+                      <option value="995">۲۴ عیار شمش (۹۹۵)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="field-label">
+                      <span>اجرت مغازه متفرقه برای مقایسه</span>
+                      <span id="calc-market-wage-label" class="tnum">۱۶٪</span>
+                    </div>
+                    <input type="range" id="calc-market-wage" min="8" max="26" step="1" value="16" oninput="updateGoldCalculator()">
+                  </div>
+                </div>
+
+                <!-- Trade-in Box -->
+                <div style="padding:16px; border-radius:4px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                  <div style="font-size:13px; font-weight:700; margin-bottom:10px;">محاسبه تعویض طلای کارکرده / متفرقه</div>
+                  <div class="form-grid-2">
+                    <div>
+                      <label class="field-label" for="tradein-weight">وزن طلای شما (گرم)</label>
+                      <input type="number" id="tradein-weight" class="input-field tnum" value="0" min="0" step="0.05" oninput="updateGoldCalculator()">
+                    </div>
+                    <div>
+                      <label class="field-label" for="tradein-carat">عیار طلای تعویضی</label>
+                      <select id="tradein-carat" class="select-field" onchange="updateGoldCalculator()">
+                        <option value="750">۷۵۰ (۱۸ عیار)</option>
+                        <option value="740">۷۴۰ (متفرقه بدون انگ)</option>
+                        <option value="900">۹۰۰ (۲۱ عیار)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top:10px; display:flex; justify-content:space-between; font-size:12px;">
+                    <span style="color:var(--text-muted);">اعتبار طلای تعویضی:</span>
+                    <span id="tradein-credit-val" class="tnum" style="font-weight:700; color:var(--emerald);">۰ تومان</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="compare-cards">
+                  <div class="calc-box dilan-highlight">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                      <strong style="font-size:14px; color:var(--gold-primary);">فرمول مستقیم دیلان</strong>
+                      <span class="badge-pill badge-wage">تولید به مصرف</span>
+                    </div>
+                    <div class="calc-line"><span>ارزش طلای خام:</span><strong id="calc-dilan-raw" class="tnum">در حال بروزرسانی</strong></div>
+                    <div class="calc-line"><span>اجرت کارگاهی (۵٪):</span><strong id="calc-dilan-wage" class="tnum">۵٪ خالص</strong></div>
+                    <div class="calc-line"><span>سود طلافروش:</span><strong class="tnum" style="color:var(--emerald);">۰٪</strong></div>
+                    <div class="calc-line"><span>مالیات ارزش افزوده:</span><strong class="tnum" style="color:var(--emerald);">۰٪</strong></div>
+                    <div class="calc-line" style="padding-top:10px; font-size:13.5px;">
+                      <strong>مبلغ نهایی دیلان:</strong>
+                      <strong id="calc-dilan-total" class="tnum" style="color:var(--gold-primary);">در حال بروزرسانی</strong>
+                    </div>
+                  </div>
+
+                  <div class="calc-box">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                      <strong style="font-size:14px;">خرید متداول بازار</strong>
+                      <span style="font-size:11px; color:var(--text-muted);">اجرت + ۷٪ سود + ۱۰٪ مالیات</span>
+                    </div>
+                    <div class="calc-line"><span>ارزش طلای خام:</span><strong id="calc-mkt-raw" class="tnum">در حال بروزرسانی</strong></div>
+                    <div class="calc-line"><span>اجرت ساخت (<span id="calc-mkt-wage-pct" class="tnum">۱۶٪</span>):</span><strong id="calc-mkt-wage" class="tnum">در حال بروزرسانی</strong></div>
+                    <div class="calc-line"><span>۷٪ سود طلافروش:</span><strong id="calc-mkt-profit" class="tnum">محاسبه روی کل</strong></div>
+                    <div class="calc-line"><span>۱۰٪ مالیات اجرت و سود:</span><strong id="calc-mkt-tax" class="tnum">افزوده می‌شود</strong></div>
+                    <div class="calc-line" style="padding-top:10px; font-size:13.5px;">
+                      <strong>قیمت نهایی بازار:</strong>
+                      <strong id="calc-mkt-total" class="tnum" style="color:var(--rose);">در حال بروزرسانی</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="savings-banner">
+                  <span>تفاوت شفاف کارگاه دیلان با مغازه‌های متفرقه:</span>
+                  <span id="calc-savings-val" class="tnum" style="font-size:14px;">حذف کامل سود و مالیات + اجرت ۵٪</span>
+                </div>
+                <div id="calc-payable-after-tradein" style="margin-top:10px; font-size:12px; color:var(--text-secondary); text-align:end;" class="tnum"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL C: CURATED STACK BUILDER -->
+          <div id="studio-panel-stack" class="studio-panel">
+            <div class="studio-split">
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <h3 class="font-editorial" style="margin:0; font-size:22px;">ست‌ساز هوشمند و بسته‌بندی هدیه لوکس دیلان</h3>
+                <p style="margin:0; font-size:13px; color:var(--text-secondary);">یک گردنبند، یک دستبند و یک انگشتر هماهنگ انتخاب کنید؛ وزن کل ست را ببینید و با جعبه مخملی هدیه دیلان یک‌جا ثبت سفارش یا استعلام کنید.</p>
+
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <label class="field-label" for="stack-necklace">۱. انتخاب گردنبند یا پلاک لیزری</label>
+                    <select id="stack-necklace" class="select-field" onchange="updateStackBuilder()"></select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="stack-bracelet">۲. انتخاب دستبند یا بنگل</label>
+                    <select id="stack-bracelet" class="select-field" onchange="updateStackBuilder()"></select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="stack-ring">۳. انتخاب انگشتر یا گوشواره مکمل</label>
+                    <select id="stack-ring" class="select-field" onchange="updateStackBuilder()"></select>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="addStackToCart()">
+                  افزودن کل این ست ۳ تکه به لیست استعلام + جعبه مخملی
+                </button>
+              </div>
+
+              <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:4px; padding:20px;">
+                <div id="stack-preview-items" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:16px;"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid var(--border-subtle);">
+                  <div>
+                    <div style="font-size:11px; color:var(--text-muted);">مجموع وزن ست ۱۸ عیار</div>
+                    <div id="stack-total-weight" class="tnum" style="font-size:16px; font-weight:700;">— گرم</div>
+                  </div>
+                  <div style="text-align:end;">
+                    <div style="font-size:11px; color:var(--text-muted);">وضعیت مبلغ ست (اجرت ۵٪)</div>
+                    <div id="stack-total-price" class="tnum" style="font-size:15px; font-weight:700; color:var(--gold-primary);">در حال بروزرسانی</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. INLINE ATELIER CINEMA SHOWCASE -->
+    <section class="section-pad reveal">
+      <div class="container atelier-grid">
+        <div class="atelier-cinema-frame">
+          <video id="inline-atelier-video" autoplay loop muted playsinline poster="assets/images/atelier-macro.jpg">
+            <source src="assets/video/dilan-atelier.mp4" type="video/mp4">
+          </video>
+          <div class="cinema-caption-bar">
+            <span>تصویر واقعی ساخته کارگاه گالری طلا دیلان</span>
+            <button type="button" class="rate-edit-btn" onclick="openModal('video-modal')">نمایش تمام‌صفحه</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <span class="editorial-kicker">روایت ساخت در کارگاه اختصاصی دیلان</span>
+          <h2 class="section-title">چرا اجرت دیلان تنها ۵ درصد است؟</h2>
+          <p style="margin:0; font-size:14px; font-weight:300; color:var(--text-secondary); line-height:1.9;">
+            در چرخه مرسوم بازار، یک اثر طلا از کارگاه به بنکدار و سپس به ویترین مغازه‌های سطح شهر می‌رسد و با اجرت‌های ۱۲ تا ۲۵ درصد، ۷٪ سود و ۱۰٪ مالیات به خریدار تحویل می‌شود. در گالری دیلان، مراحل طراحی، ریخته‌گری، برش لیزر و پرداخت در کارگاه اختصاصی ما انجام می‌گیرد و بدون هیچ واسطه‌ای در پاساژ دلگشا عرضه می‌شود.
+          </p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+            <button type="button" class="btn btn-outline" onclick="openModal('sizer-modal')">راهنمای آنلاین سایز انگشتر</button>
+            <a href="#wholesale" class="btn btn-outline">شرایط همکاری و بنکداری</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. B2B WHOLESALE PORTAL -->
+    <section id="wholesale" class="section-pad reveal" style="padding-top:0;">
+      <div class="container">
+        <div class="b2b-banner">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <span class="editorial-kicker" style="color:#E8CA8B;">بنکداری آنلاین طلا • ویژه همکاران صنف</span>
+            <h2 class="font-editorial" style="margin:0; font-size:clamp(24px, 3vw, 34px); color:#F5F1E8;">تأمین مستقیم ویترین طلافروشی‌ها با اجرت همکار و تسویه وزن طلایی</h2>
+            <p style="margin:0; font-size:13.5px; font-weight:300; color:#C8C0B2; line-height:1.85;">
+              همکاران گرامی در بازار تهران و سراسر کشور می‌توانند پس از احراز هویت صنفی، سفارش خود را مستقیم بر مبنای <strong style="color:#E8CA8B;">گرم خالص طلا (۷۵۰)</strong> ثبت کنند، کارهای کم‌اجرت و پرفروش ویترین را به قیمت تولیدی کارگاه دریافت نمایند و از تحویل فوری در بازار بزرگ بهره‌مند شوند.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;">
+              <button type="button" class="btn btn-primary" onclick="openModal('b2b-modal')">
+                ثبت‌نام و احراز هویت همکاران صنف
+              </button>
+              <button type="button" class="btn btn-outline" style="color:#F5F1E8; border-color:rgba(212,175,106,0.35);" onclick="setPurchaseMode('b2b'); document.getElementById('catalog').scrollIntoView({behavior:'smooth'});">
+                مشاهده ویترین در حالت بنکداری
+              </button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(212,175,106,0.28); border-radius:4px; padding:16px;">
+              <div class="tnum" style="font-size:20px; font-weight:700; color:#E8CA8B;">۳.۵٪ – ۳.۹٪</div>
+              <div style="font-size:11.5px; color:#C8C0B2; margin-top:4px;">اجرت همکاری کارگاه دیلان</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(212,175,106,0.28); border-radius:4px; padding:16px;">
+              <div style="font-size:20px; font-weight:700; color:#44B387;">ارسال امروز</div>
+              <div style="font-size:11.5px; color:#C8C0B2; margin-top:4px;">تحویل فوری در پاساژ دلگشا و شهرستان</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(212,175,106,0.28); border-radius:4px; padding:16px;">
+              <div style="font-size:20px; font-weight:700; color:#F5F1E8;">کد استاندارد</div>
+              <div style="font-size:11.5px; color:#C8C0B2; margin-top:4px;">تضمین عیار ۷۵۰ و انگ کارگاهی</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(212,175,106,0.28); border-radius:4px; padding:16px;">
+              <div style="font-size:20px; font-weight:700; color:#E8CA8B;">تسویه طلایی</div>
+              <div style="font-size:11.5px; color:#C8C0B2; margin-top:4px;">امکان تسویه با آبشده و شمش ۷۵۰</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section class="section-pad reveal" style="padding-top:0;">
+      <div class="container" style="max-width:900px;">
+        <div class="section-head" style="text-align:center; align-items:center;">
+          <span class="editorial-kicker">پاسخ به پرسش‌های متداول</span>
+          <h2 class="section-title">سوالات پرتکرار خریداران و همکاران</h2>
+        </div>
+        <div id="faq-list" class="faq-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 10. FOOTER & BAZAAR LOCATION -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <img src="assets/images/dilan-logo-gold.png" alt="گالری طلا دیلان" style="width:50px; height:50px; object-fit:contain;">
+            <div>
+              <div class="font-editorial" style="font-size:19px; color:#F5F1E8;">گالری طلا دیلان</div>
+              <div class="font-latin-serif" style="font-size:10px; color:#D4AF6A;">DILAN • TEHRAN ATELIER</div>
+            </div>
+          </div>
+          <p style="font-size:12px; font-weight:300; line-height:1.85; color:#9A9284;">
+            تولید و عرضه مستقیم انواع زیورآلات طلای ۱۸ عیار (۷۵۰)، کارهای لیزری، بنکداری کم‌اجرت و شمش سرمایه‌ای با فاکتور رسمی اتحادیه و ضمانت اصالت مادام‌العمر.
+          </p>
+          <div class="trust-badges-row">
+            <span class="trust-seal">ضمانت عیار ۷۵۰ اتحادیه</span>
+            <span class="trust-seal">اینماد و مجوز رسمی (در حال اتصال)</span>
+            <span class="trust-seal">ارسال بیمه‌شده سراسر کشور</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="color:#F5F1E8; margin:0 0 14px; font-size:13.5px;">دسترسی سریع</h4>
+          <ul style="list-style:none; margin:0; padding:0; display:grid; gap:10px; font-size:12px;">
+            <li><a href="#catalog">ویترین محصولات دیلان</a></li>
+            <li><a href="#studio" onclick="switchStudioTab('laser')">طراحی پلاک لیزری سفارشی</a></li>
+            <li><a href="#studio" onclick="switchStudioTab('calculator')">ماشین‌حساب شفافیت ۵٪</a></li>
+            <li><a href="#wholesale">پورتال بنکداری همکاران</a></li>
+            <li><a href="javascript:void(0)" onclick="openModal('sizer-modal')">تعیین سایز دقیق انگشتر</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="color:#F5F1E8; margin:0 0 14px; font-size:13.5px;">ارتباط مستقیم با گالری</h4>
+          <ul style="list-style:none; margin:0; padding:0; display:grid; gap:10px; font-size:12px;" class="tnum">
+            <li><a href="tel:09122339790">۰۹۱۲ ۲۳۳ ۹۷۹۰ (مدیریت فروش)</a></li>
+            <li><a href="tel:09129548266">۰۹۱۲ ۹۵۴ ۸۲۶۶ (سفارشات و کارگاه)</a></li>
+            <li><a href="tel:09184241025">۰۹۱۸ ۴۲۴ ۱۰۲۵ (پشتیبانی و بنکداری)</a></li>
+            <li>اینستاگرام: <strong style="color:#D4AF6A;" dir="ltr">@Dilan_gold_</strong></li>
+            <li>ساعت کاری: شنبه تا پنج‌شنبه ۱۰ الی ۱۸:۳۰</li>
+          </ul>
+        </div>
+
+        <div>
+          <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(212,175,106,0.28); border-radius:4px; padding:16px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+              <img src="assets/images/dilan-location-pin.jpg" alt="لوکیشن دیلان" style="width:44px; height:44px; border-radius:4px; object-fit:cover;">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#F5F1E8;">شعبه مرکزی و کارگاه</div>
+                <div style="font-size:11px; color:#D4AF6A;">بازار بزرگ تهران</div>
+              </div>
+            </div>
+            <p style="font-size:12px; color:#C8C0B2; margin:0 0 12px; line-height:1.7;">
+              تهران، بازار بزرگ، پاساژ دلگشا، طبقه سوم، پلاک ۸۴
+            </p>
+            <a href="https://maps.google.com/?q=Tehran+Grand+Bazaar+Delgosha+Passage" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="width:100%; color:#D4AF6A; border-color:rgba(212,175,106,0.35);">
+              مسیریابی روی نقشه
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:36px; padding-top:20px; border-top:1px solid rgba(212,175,106,0.14); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:11px; color:#7C7468;">
+        <span>© ۱۴۰۵ گالری طلا دیلان (DILAN GOLD GALLERY) — تمامی حقوق محفوظ است.</span>
+        <span>منطبق با ضوابط کارگاه و اتحادیه طلا و جواهر تهران</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODALS & CART DRAWER -->
+  <div id="quickview-modal" class="backdrop" onclick="if(event.target===this) closeModal('quickview-modal')">
+    <div class="modal-card">
+      <button type="button" class="icon-btn" style="position:absolute; top:16px; inset-inline-end:16px;" onclick="closeModal('quickview-modal')" aria-label="بستن">✕</button>
+      <div id="quickview-content"></div>
+    </div>
+  </div>
+
+  <div id="sizer-modal" class="backdrop" onclick="if(event.target===this) closeModal('sizer-modal')">
+    <div class="modal-card" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 class="font-editorial" style="margin:0; font-size:21px;">تعیین سایز دقیق انگشتر</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('sizer-modal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-secondary); margin-top:0;">
+        روش اول: یکی از انگشترهای خود را روی صفحه موبایل بگذارید و اسلایدر قطر را تنظیم کنید تا دایره طلایی دقیقاً هم‌اندازه لبه داخلی حلقه شود.
+      </p>
+
+      <div class="ring-sizer-stage">
+        <div id="ring-circle-visual" class="ring-circle tnum" style="width:66px; height:66px;">۱۷.۵ mm</div>
+      </div>
+
+      <div style="margin-top:18px; display:grid; gap:14px;">
+        <div>
+          <div class="field-label">
+            <span>قطر داخلی انگشتر (میلی‌متر)</span>
+            <span id="sizer-mm-readout" class="tnum" style="color:var(--gold-primary);">۱۷.۵ میلی‌متر</span>
+          </div>
+          <input type="range" id="sizer-mm-slider" min="14.1" max="22.0" step="0.2" value="17.5" oninput="updateRingSizer('mm')">
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="sizer-circumference">روش دوم: محیط دور انگشت با نخ (میلی‌متر)</label>
+            <input type="number" id="sizer-circumference" class="input-field tnum" value="55" min="44" max="70" oninput="updateRingSizer('circ')">
+          </div>
+          <div style="background:var(--gold-soft); border:1px solid var(--border-gold); border-radius:4px; padding:12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:11px; color:var(--text-muted);">سایز پیشنهادی استاندارد شما:</div>
+            <div id="sizer-result-readout" class="tnum" style="font-size:16px; font-weight:700; color:var(--gold-primary);">سایز ایران ۵۵ • US 7.25</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Editor / Sync Modal -->
+  <div id="rate-modal" class="backdrop" onclick="if(event.target===this) closeModal('rate-modal')">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="font-editorial" style="margin:0; font-size:21px;">تابلوی نرخ لحظه‌ای گالری دیلان</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('rate-modal')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0;">
+        در حال حاضر سایت در وضعیت <strong>«در حال بروزرسانی نرخ لحظه‌ای»</strong> است. در صورت تمایل می‌توانید نرخ روز هر گرم طلای ۱۸ عیار را به‌صورت دستی وارد کنید تا پیش‌محاسبه قیمت تمام محصولات فعال شود.
+      </p>
+      <div style="display:grid; gap:12px;">
+        <div>
+          <label class="field-label" for="modal-rate-gram18">فروش طلای ۱۸ عیار (هر گرم / تومان)</label>
+          <input type="number" id="modal-rate-gram18" class="input-field tnum" value="" placeholder="مثلاً 4850000" step="10000">
+        </div>
+        <div>
+          <label class="field-label" for="modal-rate-buy18">خرید ۱۸ عیار از مشتری (اختیاری)</label>
+          <input type="number" id="modal-rate-buy18" class="input-field tnum" value="" placeholder="مثلاً 4795000" step="10000">
+        </div>
+        <div>
+          <label class="field-label" for="modal-rate-abshodeh">مظنه مثقال آبشده (اختیاری)</label>
+          <input type="number" id="modal-rate-abshodeh" class="input-field tnum" value="" placeholder="اختیاری" step="50000">
+        </div>
+        <div>
+          <label class="field-label" for="modal-rate-coin">سکه طرح جدید امامی (اختیاری)</label>
+          <input type="number" id="modal-rate-coin" class="input-field tnum" value="" placeholder="اختیاری" step="100000">
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyMarketRates()">اعمال نرخ دستی در ویترین</button>
+          <button type="button" class="btn btn-outline" onclick="resetMarketRates()">بازگشت به «در حال بروزرسانی»</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B2B Verification Modal -->
+  <div id="b2b-modal" class="backdrop" onclick="if(event.target===this) closeModal('b2b-modal')">
+    <div class="modal-card" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="font-editorial" style="margin:0; font-size:21px;">احراز هویت همکاران صنف (بنکداری دیلان)</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('b2b-modal')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0;">ویژه طلافروشان، کیفی‌ها و ویترین‌داران سراسر ایران. پس از ثبت اطلاعات، ویترین خرید عمده با اجرت همکار فعال می‌شود.</p>
+      <form onsubmit="submitB2BForm(event)" style="display:grid; gap:12px;">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-shop-name">نام گالری / واحد صنفی</label>
+            <input type="text" id="b2b-shop-name" required class="input-field" placeholder="مثلاً جواهری پارسا">
+          </div>
+          <div>
+            <label class="field-label" for="b2b-city">شهر</label>
+            <input type="text" id="b2b-city" required class="input-field" placeholder="تهران / شیراز / تبریز">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-phone">شماره موبایل (واتساپ)</label>
+            <input type="tel" id="b2b-phone" required class="input-field tnum" placeholder="0912xxxxxxx">
+          </div>
+          <div>
+            <label class="field-label" for="b2b-license">شماره پروانه کسب / کد اتحادیه</label>
+            <input type="text" id="b2b-license" class="input-field tnum" placeholder="اختیاری">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">ثبت درخواست و فعال‌سازی حالت بنکداری</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Video Modal -->
+  <div id="video-modal" class="backdrop" onclick="if(event.target===this) closeVideoModal()">
+    <div class="modal-card" style="max-width:740px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="font-editorial" style="margin:0; font-size:20px;">نمایش کیفیت ساخت کارگاه طلا دیلان</h3>
+        <button type="button" class="icon-btn" onclick="closeVideoModal()">✕</button>
+      </div>
+      <video id="atelier-video-el" controls playsinline preload="none" poster="assets/images/atelier-macro.jpg" style="width:100%; border-radius:4px; background:#000; max-height:70vh;">
+        <source src="assets/video/dilan-atelier.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart & Inquiry Drawer -->
+  <div id="cart-drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleCartDrawer(false)">
+    <aside class="cart-drawer" aria-label="لیست استعلام و پیش‌فاکتور طلا">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+        <div>
+          <h3 class="font-editorial" style="margin:0; font-size:20px;">لیست استعلام و پیش‌فاکتور</h3>
+          <div id="drawer-price-status" style="font-size:11px; color:var(--gold-primary); margin-top:2px;">
+            وضعیت نرخ‌گذاری: در حال بروزرسانی با مظنه لحظه‌ای بازار
+          </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="toggleCartDrawer(false)">✕</button>
+      </div>
+
+      <div id="cart-items-list" style="display:grid; gap:12px; padding-block:16px; flex:1;"></div>
+
+      <div style="border-top:1px solid var(--border-subtle); padding-top:14px; display:grid; gap:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+          <input type="checkbox" id="gift-wrap-check" checked onchange="renderCart()">
+          <span>بسته‌بندی هدیه لوکس مخملی دیلان + کارت تبریک (رایگان)</span>
+        </label>
+
+        <div style="background:var(--bg-surface); border-radius:4px; padding:12px; display:grid; gap:6px; font-size:12px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span>مجموع وزن خالص طلا:</span>
+            <strong id="drawer-total-weight" class="tnum" style="color:var(--gold-primary);">۰.۰۰۰ گرم</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>نوع نرخ‌گذاری:</span>
+            <strong id="drawer-mode-label">خرده‌فروشی (اجرت ۵٪)</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:14px; padding-top:6px; border-top:1px dashed var(--border-subtle);">
+            <strong>مبلغ کل برآوردی:</strong>
+            <strong id="drawer-total-price" class="tnum" style="color:var(--gold-primary);">در حال بروزرسانی</strong>
+          </div>
+        </div>
+
+        <input type="text" id="checkout-customer-name" class="input-field" placeholder="نام و نام خانوادگی (جهت صدور پیش‌فاکتور)">
+        <input type="tel" id="checkout-customer-phone" class="input-field tnum" placeholder="شماره تماس شما (۰۹۱۲...)">
+
+        <button type="button" class="btn btn-primary" onclick="sendCartToWhatsApp()">
+          استعلام قیمت لحظه‌ای و ثبت در واتساپ دیلان
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printProFormaInvoice()">
+          پیش‌نمایش / چاپ برگه پیش‌فاکتور
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Printable Pro-Forma Invoice Modal -->
+  <div id="invoice-modal" class="backdrop" onclick="if(event.target===this) closeModal('invoice-modal')">
+    <div class="modal-card" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="font-editorial" style="margin:0; font-size:20px;">برگه پیش‌فاکتور گالری طلا دیلان</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('invoice-modal')">✕</button>
+      </div>
+      <div id="invoice-preview-body"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-primary" onclick="window.print()">چاپ / ذخیره PDF</button>
+        <button type="button" class="btn btn-outline" onclick="sendCartToWhatsApp()">ارسال در واتساپ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
