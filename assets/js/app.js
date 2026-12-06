@@ -108,34 +108,81 @@ function selectHeroSlide(idx) {
   });
 }
 
+const DILAN_STATE_KEY = 'dilan_state_v2';
+
+function isCategoryPage() {
+  return document.body?.dataset?.page === 'category';
+}
+
+function getCategoryFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get('cat') || 'all';
+  const exists = (window.DILAN_CATEGORIES || []).some(c => c.id === raw);
+  return exists ? raw : 'all';
+}
+
+function savePersistedState() {
+  try {
+    localStorage.setItem(DILAN_STATE_KEY, JSON.stringify({
+      cart: state.cart,
+      wishlist: state.wishlist,
+      mode: state.mode,
+      gold18kRate: state.gold18kRate,
+      buy18kRate: state.buy18kRate
+    }));
+  } catch (_) {}
+}
+
+function loadPersistedState() {
+  try {
+    const raw = localStorage.getItem(DILAN_STATE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved.cart)) state.cart = saved.cart;
+    if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
+    if (saved.mode === 'b2b' || saved.mode === 'retail') state.mode = saved.mode;
+    if (typeof saved.gold18kRate === 'number' && saved.gold18kRate > 0) state.gold18kRate = saved.gold18kRate;
+    if (typeof saved.buy18kRate === 'number' && saved.buy18kRate > 0) state.buy18kRate = saved.buy18kRate;
+  } catch (_) {}
+}
+
 /* --- Purchase Mode Switch --- */
-function setPurchaseMode(mode) {
+function setPurchaseMode(mode, silent = false) {
   state.mode = mode;
-  document.getElementById('mode-retail-btn').classList.toggle('active', mode === 'retail');
-  document.getElementById('mode-b2b-btn').classList.toggle('active', mode === 'b2b');
+  document.getElementById('mode-retail-btn')?.classList.toggle('active', mode === 'retail');
+  document.getElementById('mode-b2b-btn')?.classList.toggle('active', mode === 'b2b');
 
   const eyebrow = document.getElementById('catalog-mode-eyebrow');
   const heroWage = document.getElementById('hero-wage-stat');
   const drawerMode = document.getElementById('drawer-mode-label');
 
   if (mode === 'b2b') {
-    eyebrow.textContent = 'ویترین بنکداری همکاران • اجرت عمده (۳.۵٪ تا ۳.۹٪)';
-    heroWage.textContent = '۳.۵٪+';
-    drawerMode.textContent = 'بنکداری همکار (عمده)';
-    showToast('حالت بنکداری همکار فعال شد.');
+    if (eyebrow) {
+      eyebrow.textContent = isCategoryPage()
+        ? 'فروش عمده و بنکداری • اجرت همکار (۳.۵٪ تا ۳.۹٪)'
+        : 'آثار منتخب بنکداری • اجرت همکار (۳.۵٪ تا ۳.۹٪)';
+    }
+    if (heroWage) heroWage.textContent = '۳.۵٪+';
+    if (drawerMode) drawerMode.textContent = 'بنکداری همکار (عمده)';
+    if (!silent) showToast('حالت بنکداری همکار فعال شد.');
   } else {
-    eyebrow.textContent = 'ویترین خرده‌فروشی • اجرت کارگاهی ۵٪ بدون مالیات';
-    heroWage.textContent = '۵٪';
-    drawerMode.textContent = 'خرده‌فروشی (اجرت ۵٪)';
-    showToast('حالت خریدار تکی (۵٪ اجرت) فعال شد.');
+    if (eyebrow) {
+      eyebrow.textContent = isCategoryPage()
+        ? 'عرضه مستقیم کارگاهی • اجرت ۵٪ بدون مالیات'
+        : 'آثار منتخب کارگاه • اجرت کارگاهی ۵٪';
+    }
+    if (heroWage) heroWage.textContent = '۵٪';
+    if (drawerMode) drawerMode.textContent = 'خرده‌فروشی (اجرت ۵٪)';
+    if (!silent) showToast('حالت خریدار تکی (۵٪ اجرت) فعال شد.');
   }
+  savePersistedState();
   renderCatalog();
   updateLaserStudio();
   updateStackBuilder();
   renderCart();
 }
 
-/* --- Circular Category Medallions (انگشتر، دستبند، پابند و ...) --- */
+/* --- Circular Category Medallions (Links to Dedicated Category Page) --- */
 function renderCategories() {
   const grid = document.getElementById('category-bento-grid');
   if (!grid) return;
@@ -143,11 +190,8 @@ function renderCategories() {
     const count = cat.id === 'all'
       ? window.DILAN_PRODUCTS.length
       : window.DILAN_PRODUCTS.filter(p => p.category === cat.id).length;
-    const isActive = state.activeCategory === cat.id;
     return `
-      <button type="button" role="tab" aria-selected="${isActive}"
-              class="cat-circle-item ${isActive ? 'active' : ''}"
-              onclick="selectCategoryFromCircle('${cat.id}')">
+      <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="cat-circle-item">
         <div class="cat-circle-ring">
           <div class="cat-circle-photo">
             <img src="${cat.image}" alt="${cat.title}" loading="lazy">
@@ -156,28 +200,35 @@ function renderCategories() {
         </div>
         <span class="cat-circle-title">${cat.title}</span>
         <span class="cat-circle-sub">${cat.subtitle}</span>
-      </button>
+      </a>
     `;
   }).join('');
 }
 
-function selectCategoryFromCircle(catId) {
-  state.activeCategory = catId;
-  renderCategories();
-  renderCatalogTabs();
-  renderCatalog(true);
+function renderCategoryHero() {
+  if (!isCategoryPage()) return;
+  const cat = (window.DILAN_CATEGORIES || []).find(c => c.id === state.activeCategory)
+    || window.DILAN_CATEGORIES?.[0];
+  if (!cat) return;
 
-  const catEl = document.getElementById('catalog');
-  if (catEl) {
-    const rect = catEl.getBoundingClientRect();
-    // Only scroll smoothly if the catalog top is well below or above current view
-    if (rect.top > window.innerHeight * 0.68 || rect.top < 0) {
-      catEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  document.title = `${cat.title} | گالری طلا دیلان`;
+  const crumb = document.getElementById('cat-hero-crumb');
+  const title = document.getElementById('cat-hero-title');
+  const sub = document.getElementById('cat-hero-sub');
+  const desc = document.getElementById('cat-hero-desc');
+  const img = document.getElementById('cat-hero-img');
+
+  if (crumb) crumb.textContent = cat.title;
+  if (title) title.textContent = cat.title;
+  if (sub) sub.textContent = cat.subtitle;
+  if (desc) desc.textContent = cat.description || '';
+  if (img) {
+    img.src = cat.image;
+    img.alt = cat.title;
   }
 }
 
-/* --- Clean Gallery Catalog --- */
+/* --- Clean Gallery Catalog & Dedicated Category Listing --- */
 function renderCatalogTabs() {
   const tabsWrap = document.getElementById('catalog-tabs');
   if (!tabsWrap) return;
@@ -189,16 +240,21 @@ function renderCatalogTabs() {
   `).join('');
 }
 
-function setCategory(catId) {
+function setCategory(catId, pushHistory = true) {
   state.activeCategory = catId;
-  renderCategories();
+  if (pushHistory && isCategoryPage()) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('cat', catId);
+    window.history.pushState({ catId }, '', url.toString());
+  }
+  renderCategoryHero();
   renderCatalogTabs();
   renderCatalog(true);
 }
 
 function toggleReadyOnly() {
   state.readyOnly = !state.readyOnly;
-  document.getElementById('ready-filter-btn').classList.toggle('active', state.readyOnly);
+  document.getElementById('ready-filter-btn')?.classList.toggle('active', state.readyOnly);
   renderCatalog();
 }
 
@@ -211,6 +267,7 @@ function toggleWishlist(productId) {
     state.wishlist.push(productId);
     showToast('در لیست برگزیده‌ها ذخیره شد.');
   }
+  savePersistedState();
   renderCatalog();
 }
 
@@ -225,31 +282,40 @@ function renderCatalog(animateSwitch = false) {
     grid.classList.add('switching');
   }
 
-  const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-  const weightRange = document.getElementById('weight-filter')?.value || 'all';
-  const sortMode = document.getElementById('sort-select')?.value || 'bestseller';
+  let list;
+  if (isCategoryPage()) {
+    const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    const weightRange = document.getElementById('weight-filter')?.value || 'all';
+    const sortMode = document.getElementById('sort-select')?.value || 'bestseller';
 
-  let list = window.DILAN_PRODUCTS.filter(p => {
-    if (state.activeCategory !== 'all' && p.category !== state.activeCategory) return false;
-    if (state.readyOnly && !p.readyToday) return false;
-    if (weightRange === 'light' && p.weight >= 2) return false;
-    if (weightRange === 'medium' && (p.weight < 2 || p.weight > 5)) return false;
-    if (weightRange === 'heavy' && p.weight <= 5) return false;
-    if (query) {
-      const hay = `${p.title} ${p.id} ${p.categoryFa} ${p.craftType}`.toLowerCase();
-      if (!hay.includes(query)) return false;
+    list = window.DILAN_PRODUCTS.filter(p => {
+      if (state.activeCategory !== 'all' && p.category !== state.activeCategory) return false;
+      if (state.readyOnly && !p.readyToday) return false;
+      if (weightRange === 'light' && p.weight >= 2) return false;
+      if (weightRange === 'medium' && (p.weight < 2 || p.weight > 5)) return false;
+      if (weightRange === 'heavy' && p.weight <= 5) return false;
+      if (query) {
+        const hay = `${p.title} ${p.id} ${p.categoryFa} ${p.craftType}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    list = [...list].sort((a, b) => {
+      if (sortMode === 'weight-asc') return a.weight - b.weight;
+      if (sortMode === 'weight-desc') return b.weight - a.weight;
+      return Number(b.bestseller) - Number(a.bestseller);
+    });
+
+    if (countLabel) {
+      countLabel.textContent = `${toFaDigits(list.length)} اثر`;
     }
-    return true;
-  });
-
-  list = [...list].sort((a, b) => {
-    if (sortMode === 'weight-asc') return a.weight - b.weight;
-    if (sortMode === 'weight-desc') return b.weight - a.weight;
-    return Number(b.bestseller) - Number(a.bestseller);
-  });
-
-  if (countLabel) {
-    countLabel.textContent = `${toFaDigits(list.length)} اثر`;
+  } else {
+    // Homepage showcase: purely curated flagship works (صرفاً آثار منتخب)
+    list = window.DILAN_PRODUCTS.filter(p => p.featured);
+    if (countLabel) {
+      countLabel.textContent = `${toFaDigits(list.length)} اثر منتخب`;
+    }
   }
 
   if (list.length === 0) {
@@ -323,12 +389,13 @@ function selectCardSwatch(el) {
 function resetCatalogFilters() {
   state.activeCategory = 'all';
   state.readyOnly = false;
-  document.getElementById('search-input').value = '';
-  document.getElementById('weight-filter').value = 'all';
-  document.getElementById('ready-filter-btn').classList.remove('active');
-  renderCategories();
-  renderCatalogTabs();
-  renderCatalog(true);
+  const searchEl = document.getElementById('search-input');
+  const weightEl = document.getElementById('weight-filter');
+  const readyBtn = document.getElementById('ready-filter-btn');
+  if (searchEl) searchEl.value = '';
+  if (weightEl) weightEl.value = 'all';
+  if (readyBtn) readyBtn.classList.remove('active');
+  setCategory('all');
 }
 
 /* --- Quick View Macro Modal --- */
@@ -425,6 +492,7 @@ function updateLaserStudio() {
   const metaRender = document.getElementById('laser-meta-render');
   const weightReadout = document.getElementById('laser-weight-readout');
   const priceReadout = document.getElementById('laser-price-readout');
+  if (!nameRender || !motifRender || !metaRender || !weightReadout || !priceReadout) return;
 
   nameRender.textContent = text;
   nameRender.className = `laser-name-preview style-${fontStyle}`;
@@ -463,13 +531,15 @@ function addCustomLaserToCart() {
 
 /* --- Transparency & Trade-In Calculator --- */
 function updateGoldCalculator() {
+  const mktWageLabel = document.getElementById('calc-market-wage-label');
+  if (!mktWageLabel) return;
   const rateRaw = document.getElementById('calc-rate-input')?.value;
   const activeRate = rateRaw ? parseFloat(rateRaw) : state.gold18kRate;
   const weight = parseFloat(document.getElementById('calc-weight-input')?.value) || 0;
   const carat = parseFloat(document.getElementById('calc-carat-select')?.value) || 750;
   const mktWagePct = parseFloat(document.getElementById('calc-market-wage')?.value) || 16;
 
-  document.getElementById('calc-market-wage-label').textContent = `${toFaDigits(mktWagePct)}٪`;
+  mktWageLabel.textContent = `${toFaDigits(mktWagePct)}٪`;
   document.getElementById('calc-mkt-wage-pct').textContent = `${toFaDigits(mktWagePct)}٪`;
 
   const oldW = parseFloat(document.getElementById('tradein-weight')?.value) || 0;
@@ -588,6 +658,7 @@ function updateRingSizer(source) {
   const circle = document.getElementById('ring-circle-visual');
   const mmReadout = document.getElementById('sizer-mm-readout');
   const resReadout = document.getElementById('sizer-result-readout');
+  if (!mmSlider || !circInput || !circle || !mmReadout || !resReadout) return;
 
   let diameterMm = parseFloat(mmSlider.value);
   let circumferenceMm = Math.round(diameterMm * Math.PI);
@@ -639,6 +710,7 @@ function applyMarketRates() {
   const calcInput = document.getElementById('calc-rate-input');
   if (calcInput) calcInput.value = state.gold18kRate;
 
+  savePersistedState();
   syncHeaderMarketUI();
   renderCatalog();
   updateLaserStudio();
@@ -656,6 +728,7 @@ function resetMarketRates() {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  savePersistedState();
   syncHeaderMarketUI();
   renderCatalog();
   updateLaserStudio();
@@ -685,6 +758,7 @@ function addCustomItemToCart(item, silent = false) {
   } else {
     state.cart.push({ ...item, qty: qtyStep });
   }
+  savePersistedState();
   renderCart();
   if (!silent) showToast(`«${item.title}» به لیست استعلام اضافه شد.`);
 }
@@ -693,6 +767,7 @@ function changeCartQty(idx, delta) {
   if (!state.cart[idx]) return;
   state.cart[idx].qty += delta;
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+  savePersistedState();
   renderCart();
 }
 
@@ -944,14 +1019,33 @@ function initScrollReveal() {
 
 /* --- Initialize Everything --- */
 document.addEventListener('DOMContentLoaded', () => {
+  loadPersistedState();
+
   const savedTheme = localStorage.getItem('dilan_theme_v2');
   if (savedTheme === 'dark') {
     document.documentElement.classList.add('dark');
     const lbl = document.getElementById('theme-label');
     if (lbl) lbl.textContent = 'تم سفید';
   }
+
+  if (isCategoryPage()) {
+    state.activeCategory = getCategoryFromUrl();
+    window.addEventListener('popstate', () => {
+      setCategory(getCategoryFromUrl(), false);
+    });
+  }
+
+  if (state.gold18kRate) {
+    const mRate = document.getElementById('modal-rate-gram18');
+    const cRate = document.getElementById('calc-rate-input');
+    if (mRate) mRate.value = state.gold18kRate;
+    if (cRate) cRate.value = state.gold18kRate;
+  }
+
+  setPurchaseMode(state.mode, true);
   syncHeaderMarketUI();
   renderCategories();
+  renderCategoryHero();
   renderCatalogTabs();
   renderCatalog();
   updateLaserStudio();
@@ -963,7 +1057,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
   initInteractiveMotion();
 
-  setInterval(() => {
-    selectHeroSlide((state.heroSlideIndex + 1) % window.DILAN_HERO_SLIDES.length);
-  }, 7000);
+  if (document.getElementById('hero-main-img')) {
+    setInterval(() => {
+      selectHeroSlide((state.heroSlideIndex + 1) % window.DILAN_HERO_SLIDES.length);
+    }, 7000);
+  }
 });

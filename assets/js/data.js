@@ -43,54 +43,63 @@ window.DILAN_CATEGORIES = [
     id: "all",
     title: "همه آثار",
     subtitle: "کلکسیون کامل",
+    description: "مجموعه کامل زیورآلات ۱۸ عیار و شمش سرمایه‌ای کارگاه دیلان با عرضه مستقیم و اجرت ۵٪ بدون مالیات.",
     image: "assets/images/hero-editorial.jpg"
   },
   {
     id: "ring",
     title: "انگشتر",
     subtitle: "تاج و مینیمال",
+    description: "انگشترهای دست‌ساز تاج، سیگنت‌های برش لیزر و مدل‌های مینیمال با پرداخت آینه‌ای کارگاه دیلان.",
     image: "assets/images/product-crown-ring-1.jpg"
   },
   {
     id: "bracelet",
     title: "دستبند و بنگل",
     subtitle: "کاف و زنجیر",
+    description: "بنگل‌های لولایی استحکامی و دستبندهای زنجیری ظریف مناسب استفاده روزمره و مجلسی.",
     image: "assets/images/cat-bracelets.jpg"
   },
   {
     id: "anklet",
     title: "پابند",
     subtitle: "ظریف و تراش‌دار",
+    description: "پابندهای تمام‌طلای ۱۸ عیار با قفل ایمن، گوی‌های تراش الماسه و زنجیر تنظیم سایز.",
     image: "assets/images/cat-anklets.jpg"
   },
   {
     id: "necklace",
     title: "گردنبند",
     subtitle: "رولباسی و مدال",
+    description: "گردنبندهای هرینگبون، زنجیرهای ظریف و مدال‌های تراش‌خورده بدون پرداخت اجرت‌های نجومی بازار.",
     image: "assets/images/cat-necklaces.jpg"
   },
   {
     id: "earring",
     title: "گوشواره",
     subtitle: "حلقه‌ای و آویز",
+    description: "انواع گوشواره‌های حلقه‌ای کروسانت، آویزهای تراش الماسه و مدل‌های الهام‌گرفته از هنر ایرانی.",
     image: "assets/images/cat-earrings.jpg"
   },
   {
     id: "laser",
     title: "طلای لیزری",
     subtitle: "پلاک اسم و CNC",
+    description: "طراحی و برش دقیق با لیزر فایبر CNC روی ورق ۱۸ عیار در وزن‌های اقتصادی و کادویی.",
     image: "assets/images/cat-laser.jpg"
   },
   {
     id: "halfset",
     title: "نیم‌ست و سرویس",
     subtitle: "مجلسی و کادویی",
+    description: "ست‌های هماهنگ گردنبند، دستبند و گوشواره با اجرت یکسان کارگاهی و بسته‌بندی مخملی هدیه.",
     image: "assets/images/product-laser-halfset.jpg"
   },
   {
     id: "bullion",
     title: "شمش و آبشده",
     subtitle: "عیار ۹۹۵ و ۷۵۰",
+    description: "شمش‌های استاندارد پرس‌شده با هولوگرام اصالت و حداقل کارمزد جهت سرمایه‌گذاری امن.",
     image: "assets/images/cat-bullion.svg"
   }
 ];
@@ -108,6 +117,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 3,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/product-crown-ring-1.jpg",
     altImage: "assets/images/product-crown-ring-2.jpg",
     finishes: ["زرد ۱۸ عیار", "رزگلد"],
@@ -127,6 +137,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 4,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/cat-laser.jpg",
     altImage: "assets/images/product-olive-macro.jpg",
     finishes: ["زرد ۱۸ عیار", "رزگلد"],
@@ -146,6 +157,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 3,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/product-laser-halfset.jpg",
     altImage: "assets/images/product-laser-earring.jpg",
     finishes: ["زرد ۱۸ عیار"],
@@ -165,6 +177,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 2,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/cat-bracelets.jpg",
     altImage: "assets/images/hero-editorial.jpg",
     finishes: ["زرد ۱۸ عیار", "سفید"],
@@ -184,6 +197,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 5,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/cat-anklets.jpg",
     altImage: "assets/images/cat-anklets.jpg",
     finishes: ["زرد ۱۸ عیار", "رزگلد"],
@@ -241,6 +255,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 5,
     readyToday: true,
     bestseller: true,
+    featured: true,
     image: "assets/images/product-iran-ring.png",
     altImage: "assets/images/product-crown-ring-1.jpg",
     finishes: ["زرد ۱۸ عیار", "رزگلد"],
@@ -260,6 +275,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 2,
     readyToday: true,
     bestseller: false,
+    featured: true,
     image: "assets/images/cat-necklaces.jpg",
     altImage: "assets/images/hero-editorial.jpg",
     finishes: ["زرد ۱۸ عیار"],
@@ -355,6 +371,7 @@ window.DILAN_PRODUCTS = [
     wholesalePack: 3,
     readyToday: false,
     bestseller: false,
+    featured: true,
     image: "assets/images/product-earring-model.png",
     altImage: "assets/images/cat-earrings.jpg",
     finishes: ["زرد ۱۸ عیار", "سفید"],
