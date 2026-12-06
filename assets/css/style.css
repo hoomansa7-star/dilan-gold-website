@@ -369,13 +369,13 @@ img { display: block; max-width: 100%; }
 html.dark .logo-light-only { display: none; }
 html:not(.dark) .logo-dark-only { display: none; }
 
-.brand-text-group { display: flex; flex-direction: column; line-height: 1.25; }
-.brand-title { font-weight: 500; font-size: 15.5px; letter-spacing: -0.015em; }
-.brand-subtitle {
-  font-family: var(--font-latin);
-  font-size: 9px;
-  color: var(--gold-primary);
-  letter-spacing: 0.28em;
+.brand-text-group { display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
+.brand-title { font-weight: 500; font-size: 16px; letter-spacing: -0.015em; }
+
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
 }
 
 .main-nav {
@@ -1532,14 +1532,74 @@ html.dark .cinema-caption-bar { background: rgba(11, 10, 8, 0.80); color: #F5F1E
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.1fr; }
 }
 
-.trust-badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.trust-seal {
-  padding: 6px 10px;
+.trust-seals-bar {
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .trust-seals-bar {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+}
+
+.trust-seal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--border-gold);
+  background: var(--bg-elevated);
+}
+
+.trust-seal-icon {
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  font-size: 11px;
+  background: var(--bg-surface);
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.trust-seal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.trust-seal-name {
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.trust-seal-org {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--text-muted);
+}
+
+.trust-seal-status {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--gold-primary);
+  background: var(--gold-soft);
+  padding: 1px 7px;
+  border-radius: var(--radius-xs);
 }
 
 /* ==========================================================================
