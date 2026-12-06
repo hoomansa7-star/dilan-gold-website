@@ -135,42 +135,53 @@ function setPurchaseMode(mode) {
   renderCart();
 }
 
-/* --- Airy Gallery Categories --- */
+/* --- Circular Category Medallions (انگشتر، دستبند، پابند و ...) --- */
 function renderCategories() {
   const grid = document.getElementById('category-bento-grid');
   if (!grid) return;
   grid.innerHTML = window.DILAN_CATEGORIES.map(cat => {
-    const count = window.DILAN_PRODUCTS.filter(p => p.category === cat.id).length;
+    const count = cat.id === 'all'
+      ? window.DILAN_PRODUCTS.length
+      : window.DILAN_PRODUCTS.filter(p => p.category === cat.id).length;
+    const isActive = state.activeCategory === cat.id;
     return `
-      <article class="cat-gallery-item" onclick="selectCategoryFromBento('${cat.id}')" tabindex="0" role="button">
-        <div class="cat-thumb-frame">
-          <img src="${cat.image}" alt="${cat.title}" loading="lazy">
+      <button type="button" role="tab" aria-selected="${isActive}"
+              class="cat-circle-item ${isActive ? 'active' : ''}"
+              onclick="selectCategoryFromCircle('${cat.id}')">
+        <div class="cat-circle-ring">
+          <div class="cat-circle-photo">
+            <img src="${cat.image}" alt="${cat.title}" loading="lazy">
+          </div>
+          <span class="cat-circle-count tnum">${toFaDigits(count)}</span>
         </div>
-        <div class="cat-caption-title">
-          <span>${cat.title}</span>
-          <span class="tnum" style="font-size:11px; color:var(--gold-primary);">${toFaDigits(count)}</span>
-        </div>
-        <div class="cat-caption-sub">${cat.subtitle}</div>
-      </article>
+        <span class="cat-circle-title">${cat.title}</span>
+        <span class="cat-circle-sub">${cat.subtitle}</span>
+      </button>
     `;
   }).join('');
 }
 
-function selectCategoryFromBento(catId) {
+function selectCategoryFromCircle(catId) {
   state.activeCategory = catId;
+  renderCategories();
   renderCatalogTabs();
-  renderCatalog();
-  document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+  renderCatalog(true);
+
+  const catEl = document.getElementById('catalog');
+  if (catEl) {
+    const rect = catEl.getBoundingClientRect();
+    // Only scroll smoothly if the catalog top is well below or above current view
+    if (rect.top > window.innerHeight * 0.68 || rect.top < 0) {
+      catEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }
 
 /* --- Clean Gallery Catalog --- */
 function renderCatalogTabs() {
   const tabsWrap = document.getElementById('catalog-tabs');
   if (!tabsWrap) return;
-  const tabs = [
-    { id: 'all', title: 'همه آثار' },
-    ...window.DILAN_CATEGORIES.map(c => ({ id: c.id, title: c.title }))
-  ];
+  const tabs = window.DILAN_CATEGORIES.map(c => ({ id: c.id, title: c.title }));
   tabsWrap.innerHTML = tabs.map(t => `
     <button type="button" class="filter-tab ${state.activeCategory === t.id ? 'active' : ''}" onclick="setCategory('${t.id}')">
       ${t.title}
@@ -180,8 +191,9 @@ function renderCatalogTabs() {
 
 function setCategory(catId) {
   state.activeCategory = catId;
+  renderCategories();
   renderCatalogTabs();
-  renderCatalog();
+  renderCatalog(true);
 }
 
 function toggleReadyOnly() {
@@ -202,10 +214,16 @@ function toggleWishlist(productId) {
   renderCatalog();
 }
 
-function renderCatalog() {
+function renderCatalog(animateSwitch = false) {
   const grid = document.getElementById('products-grid');
   const countLabel = document.getElementById('catalog-count-label');
   if (!grid) return;
+
+  if (animateSwitch) {
+    grid.classList.remove('switching');
+    void grid.offsetWidth;
+    grid.classList.add('switching');
+  }
 
   const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
   const weightRange = document.getElementById('weight-filter')?.value || 'all';
@@ -308,8 +326,9 @@ function resetCatalogFilters() {
   document.getElementById('search-input').value = '';
   document.getElementById('weight-filter').value = 'all';
   document.getElementById('ready-filter-btn').classList.remove('active');
+  renderCategories();
   renderCatalogTabs();
-  renderCatalog();
+  renderCatalog(true);
 }
 
 /* --- Quick View Macro Modal --- */

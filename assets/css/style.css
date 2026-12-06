@@ -820,67 +820,150 @@ html:not(.dark) .logo-dark-only { display: none; }
 }
 
 /* ==========================================================================
-   5. AIRY GALLERY CATEGORY STRIP (CLEAN IMAGES + CAPTION BELOW)
+   5. CIRCULAR CATEGORY MEDALLION STRIP (انگشتر، دستبند، پابند و ...)
    ========================================================================== */
-.cat-gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-5);
+.cat-circles-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 4px 12px;
+  scroll-snap-type: x proximity;
+}
+.cat-circles-rail::-webkit-scrollbar { display: none; }
+
+@media (min-width: 1180px) {
+  .cat-circles-rail {
+    justify-content: space-between;
+    overflow-x: visible;
+    gap: 14px;
+  }
 }
 
-@media (min-width: 768px) {
-  .cat-gallery-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
-}
-
-@media (min-width: 1200px) {
-  .cat-gallery-grid { grid-template-columns: repeat(6, 1fr); gap: var(--space-5); }
-}
-
-.cat-gallery-item {
-  cursor: pointer;
+.cat-circle-item {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
+  min-width: 86px;
+  flex-shrink: 0;
+  cursor: pointer;
+  scroll-snap-align: start;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cat-thumb-frame {
+.cat-circle-item:hover {
+  transform: translateY(-4px);
+}
+
+.cat-circle-ring {
   position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-xs);
-  background: var(--bg-surface);
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-full);
+  padding: 4px;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.3s ease, box-shadow 0.35s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-.cat-gallery-item:hover .cat-thumb-frame {
+@media (min-width: 1024px) {
+  .cat-circle-ring {
+    width: 98px;
+    height: 98px;
+    padding: 5px;
+  }
+}
+
+.cat-circle-item:hover .cat-circle-ring {
   border-color: var(--gold-primary);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 12px 28px -12px rgba(166, 124, 35, 0.32);
 }
 
-.cat-thumb-frame img {
+.cat-circle-item.active .cat-circle-ring {
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 0 0 4px var(--gold-soft), 0 14px 30px -14px rgba(166, 124, 35, 0.38);
+}
+
+.cat-circle-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.cat-circle-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cat-gallery-item:hover .cat-thumb-frame img { transform: scale(1.07); }
+.cat-circle-item:hover .cat-circle-photo img,
+.cat-circle-item.active .cat-circle-photo img {
+  transform: scale(1.08);
+}
 
-.cat-caption-title {
-  font-size: 13px;
+.cat-circle-count {
+  position: absolute;
+  bottom: -2px;
+  inset-inline-end: 0;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-primary);
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.cat-circle-item.active .cat-circle-count {
+  background: var(--gold-primary);
+  color: var(--gold-contrast);
+  border-color: var(--gold-primary);
+}
+
+.cat-circle-title {
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  line-height: 1.3;
+  transition: color 0.2s ease;
 }
 
-.cat-caption-sub {
-  font-size: 11px;
+.cat-circle-item.active .cat-circle-title {
+  color: var(--gold-primary);
+  font-weight: 600;
+}
+
+.cat-circle-sub {
+  font-size: 10.5px;
   font-weight: 300;
   color: var(--text-muted);
+  margin-top: -6px;
+}
+
+/* Smooth fade-in when switching category series */
+@keyframes catalogPulseIn {
+  from { opacity: 0.2; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.products-grid.switching {
+  animation: catalogPulseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================

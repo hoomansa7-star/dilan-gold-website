@@ -40,46 +40,58 @@ window.DILAN_HERO_SLIDES = [
 
 window.DILAN_CATEGORIES = [
   {
-    id: "laser",
-    title: "طلای لیزری و پلاک اسم",
-    subtitle: "برش CNC آینه‌ای • کادویی از ۰.۶ گرم",
-    image: "assets/images/cat-laser.jpg",
-    layoutClass: "cat-tile-wide"
+    id: "all",
+    title: "همه آثار",
+    subtitle: "کلکسیون کامل",
+    image: "assets/images/hero-editorial.jpg"
   },
   {
     id: "ring",
-    title: "انگشتر و حلقه ست",
-    subtitle: "کلکسیون تاج، سولیتر و پلاک نقشه ایران",
-    image: "assets/images/product-crown-ring-1.jpg",
-    layoutClass: "cat-tile-std"
-  },
-  {
-    id: "necklace",
-    title: "گردنبند و نیم‌ست",
-    subtitle: "هرینگبون، مارکیز و برگ زیتون",
-    image: "assets/images/cat-necklaces.jpg",
-    layoutClass: "cat-tile-med"
+    title: "انگشتر",
+    subtitle: "تاج و مینیمال",
+    image: "assets/images/product-crown-ring-1.jpg"
   },
   {
     id: "bracelet",
     title: "دستبند و بنگل",
-    subtitle: "کاف برگ زیتون، بنگل قفلی و زنجیر",
-    image: "assets/images/cat-bracelets.jpg",
-    layoutClass: "cat-tile-med"
+    subtitle: "کاف و زنجیر",
+    image: "assets/images/cat-bracelets.jpg"
+  },
+  {
+    id: "anklet",
+    title: "پابند",
+    subtitle: "ظریف و تراش‌دار",
+    image: "assets/images/cat-anklets.jpg"
+  },
+  {
+    id: "necklace",
+    title: "گردنبند",
+    subtitle: "رولباسی و مدال",
+    image: "assets/images/cat-necklaces.jpg"
   },
   {
     id: "earring",
     title: "گوشواره",
-    subtitle: "کروسانت، تراش الماسه و آویز فیروزه",
-    image: "assets/images/cat-earrings.jpg",
-    layoutClass: "cat-tile-std"
+    subtitle: "حلقه‌ای و آویز",
+    image: "assets/images/cat-earrings.jpg"
+  },
+  {
+    id: "laser",
+    title: "طلای لیزری",
+    subtitle: "پلاک اسم و CNC",
+    image: "assets/images/cat-laser.jpg"
+  },
+  {
+    id: "halfset",
+    title: "نیم‌ست و سرویس",
+    subtitle: "مجلسی و کادویی",
+    image: "assets/images/product-laser-halfset.jpg"
   },
   {
     id: "bullion",
-    title: "شمش و آبشده سرمایه‌ای",
-    subtitle: "عیار ۹۹۵ و ۷۵۰ با انگ و ری‌گیری معتبر",
-    image: "assets/images/cat-bullion.svg",
-    layoutClass: "cat-tile-wide"
+    title: "شمش و آبشده",
+    subtitle: "عیار ۹۹۵ و ۷۵۰",
+    image: "assets/images/cat-bullion.svg"
   }
 ];
 
@@ -125,8 +137,8 @@ window.DILAN_PRODUCTS = [
   {
     id: "DLN-103",
     title: "نیم‌ست تراش الماسه هندسی دیلان",
-    category: "necklace",
-    categoryFa: "گردنبند و نیم‌ست",
+    category: "halfset",
+    categoryFa: "نیم‌ست و سرویس",
     weight: 3.95,
     carat: 750,
     retailWage: 5,
@@ -159,6 +171,44 @@ window.DILAN_PRODUCTS = [
     sizes: ["سایز ۱ (۵۵mm)", "سایز ۲ (۵۸mm)", "سایز ۳ (۶۲mm)"],
     craftType: "ساخت استحکامی کارگاهی",
     description: "بنگل تمام‌طلای دیلان با طراحی ارگانیک برگ زیتون و سطح مقاوم؛ ترکیب شکوه مجلسی و سرمایه‌گذاری کم‌اجرت."
+  },
+  {
+    id: "DLN-113",
+    title: "پابند زنجیری گوی‌دار و آویز ستاره دیلان",
+    category: "anklet",
+    categoryFa: "پابند",
+    weight: 1.85,
+    carat: 750,
+    retailWage: 5,
+    wholesaleWage: 3.5,
+    wholesalePack: 5,
+    readyToday: true,
+    bestseller: true,
+    image: "assets/images/cat-anklets.jpg",
+    altImage: "assets/images/cat-anklets.jpg",
+    finishes: ["زرد ۱۸ عیار", "رزگلد"],
+    sizes: ["۲۳ سانت", "۲۵ سانت (دارای زنجیر تنظیم)"],
+    craftType: "زنجیر رولوی استحکامی + گوی تراش الماسه",
+    description: "پابند سبک و مقاوم تمام‌طلا با گوی‌های درخشان و قفل طوطی ایمن؛ همراه با زنجیر تنظیم سایز و اجرت کارگاهی ۵ درصد."
+  },
+  {
+    id: "DLN-114",
+    title: "پابند دو ردیفه سکه و اشک مینیمال",
+    category: "anklet",
+    categoryFa: "پابند",
+    weight: 2.35,
+    carat: 750,
+    retailWage: 5,
+    wholesaleWage: 3.6,
+    wholesalePack: 4,
+    readyToday: true,
+    bestseller: false,
+    image: "assets/images/cat-anklets.jpg",
+    altImage: "assets/images/cat-bracelets.jpg",
+    finishes: ["زرد ۱۸ عیار"],
+    sizes: ["۲۴ سانت", "۲۶ سانت"],
+    craftType: "برش آینه‌ای + پرداخت کارگاهی",
+    description: "پابند دولاین چشم‌نواز مناسب استفاده روزمره و استایل تابستانی با آویزهای ظریف سکه و اشک طلا."
   },
   {
     id: "DLN-105",
@@ -202,7 +252,7 @@ window.DILAN_PRODUCTS = [
     id: "DLN-107",
     title: "ست زنجیر هرینگبون و مدال آینه‌ای",
     category: "necklace",
-    categoryFa: "گردنبند و نیم‌ست",
+    categoryFa: "گردنبند",
     weight: 6.80,
     carat: 750,
     retailWage: 5,
@@ -215,7 +265,7 @@ window.DILAN_PRODUCTS = [
     finishes: ["زرد ۱۸ عیار"],
     sizes: ["۴۲ سانت", "۴۵ سانت"],
     craftType: "زنجیر تخت ایتالیایی + مدال کارگاهی",
-    description: "ترکیب دو ردیفه زنجیر هرینگبون و مدال دایره‌ای قابلیت حکاکی لیزری تاریخ یا نام دلخواه روی مدال."
+    description: "ترکیب دو ردیفه زنجیر هرینگبون و مدال دایره‌ای با قابلیت حکاکی لیزری تاریخ یا نام دلخواه روی مدال."
   },
   {
     id: "DLN-108",
@@ -240,7 +290,7 @@ window.DILAN_PRODUCTS = [
     id: "DLN-109",
     title: "پلاک و مدال مارکیز سلطنتی دیلان",
     category: "necklace",
-    categoryFa: "گردنبند و نیم‌ست",
+    categoryFa: "گردنبند",
     weight: 5.90,
     carat: 750,
     retailWage: 5,
@@ -254,6 +304,25 @@ window.DILAN_PRODUCTS = [
     sizes: ["۴۵ سانت", "۵۰ سانت"],
     craftType: "تراش شیاری و مخراج‌کاری دقیق",
     description: "مدال جواهرنمای دیلان با پایه مستحکم و تراش‌های بازتاب‌دهنده نور؛ بدون محاسبه اجرت نجومی جواهرفروشی‌ها."
+  },
+  {
+    id: "DLN-115",
+    title: "سرویس کامل طوق و کاف برگ زیتون",
+    category: "halfset",
+    categoryFa: "نیم‌ست و سرویس",
+    weight: 13.45,
+    carat: 750,
+    retailWage: 5,
+    wholesaleWage: 3.8,
+    wholesalePack: 1,
+    readyToday: true,
+    bestseller: true,
+    image: "assets/images/hero-editorial.jpg",
+    altImage: "assets/images/cat-bracelets.jpg",
+    finishes: ["زرد ۱۸ عیار"],
+    sizes: ["۴۲ سانت + بنگل استاندارد"],
+    craftType: "طراحی امضای دیلان • کارگاهی",
+    description: "سرویس مجلسی طوق و دستبند کاف برگ زیتون با پرداخت مات و براق هم‌زمان؛ عرضه مستقیم کارگاهی تنها با ۵٪ اجرت."
   },
   {
     id: "DLN-110",
