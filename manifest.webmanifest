@@ -1,0 +1,92 @@
+{
+  "id": "/",
+  "name": "گالری طلا دیلان | ویترین و کارگاه تخصصی طلای ۱۸ عیار",
+  "short_name": "طلای دیلان",
+  "description": "عرضه مستقیم طلای ۱۸ عیار از کارگاه با ۵٪ اجرت بدون مالیات، طراحی پلاک لیزری سفارشی و بنکداری همکار.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FDFCF9",
+  "theme_color": "#FDFCF9",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "همه محصولات و دسته‌بندی",
+      "short_name": "دسته‌بندی",
+      "url": "./category.html?cat=all",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "طراحی پلاک لیزری سفارشی",
+      "short_name": "پلاک لیزری",
+      "url": "./?tab=laser#studio",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ماشین‌حساب شفافیت ۵٪",
+      "short_name": "ماشین‌حساب",
+      "url": "./?tab=calculator#studio",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "تعیین سایز انگشتر",
+      "short_name": "سایز انگشتر",
+      "url": "./?modal=sizer",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -89,10 +89,12 @@ html.dark {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  -webkit-tap-highlight-color: rgba(166, 124, 35, 0.14);
 }
 
 body {
@@ -102,6 +104,7 @@ body {
   color: var(--text-primary);
   line-height: 1.75;
   overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.35s ease, color 0.35s ease;
   -webkit-font-smoothing: antialiased;
 }
@@ -228,6 +231,7 @@ img { display: block; max-width: 100%; }
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-subtle);
   font-size: 11px;
+  padding-top: env(safe-area-inset-top);
 }
 
 .market-bar-inner {
@@ -1150,6 +1154,9 @@ html.dark .product-hover-bar {
     opacity: 1;
     transform: translateY(0);
   }
+  .wish-corner-btn {
+    opacity: 0.92;
+  }
 }
 
 .hover-action-btn {
@@ -1400,6 +1407,12 @@ html.dark .studio-section-wrap { background: var(--bg-surface); }
   font-size: 12.5px;
 }
 
+.stack-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+}
+
 /* Atelier Video Split */
 .atelier-grid {
   display: grid;
@@ -1521,7 +1534,7 @@ html.dark .cinema-caption-bar { background: rgba(11, 10, 8, 0.80); color: #F5F1E
   background: var(--bg-footer);
   color: var(--text-secondary);
   border-top: 1px solid var(--border-gold);
-  padding-block: var(--space-16) var(--space-8);
+  padding-block: var(--space-16) calc(var(--space-8) + env(safe-area-inset-bottom));
 }
 
 .footer-grid {
@@ -1630,6 +1643,26 @@ html.dark .cinema-caption-bar { background: rgba(11, 10, 8, 0.80); color: #F5F1E
   padding: var(--space-8);
   box-shadow: var(--shadow-float);
   position: relative;
+}
+
+.modal-close-floating {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 12;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.modal-close-floating:hover {
+  background: var(--bg-elevated);
+  border-color: var(--gold-primary);
 }
 
 .drawer-backdrop {
@@ -1834,4 +1867,177 @@ input[type="range"] { width: 100%; accent-color: var(--gold-primary); cursor: po
   .header-inner { gap: 8px; height: 66px; }
   .brand-logo-wrap { width: 40px; height: 40px; }
   .brand-title { font-size: 14.5px; }
+  .section-pad { padding-block: var(--space-12); }
+  .hero-section { padding-block: var(--space-6) var(--space-12); }
+  .hero-copy { gap: var(--space-4); }
+  .hero-signature-line { gap: 10px 14px; font-size: 11.5px; }
+}
+
+@media (max-width: 639px) {
+  .studio-panel { padding: var(--space-4); }
+  .laser-canvas { min-height: 260px; padding: var(--space-4); }
+  .laser-pendant-plate { padding: 10px 18px; max-width: 100%; }
+  .laser-name-preview { font-size: 28px; }
+  .b2b-banner { padding: var(--space-6); outline-offset: -6px; }
+  .hero-spotlight-bar { inset-inline: 16px; bottom: 14px; }
+  .modal-card { padding: var(--space-5); max-height: 92dvh; }
+  .cart-drawer {
+    max-width: 100%;
+    height: 100dvh;
+    padding: var(--space-5);
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+  .toast-stack {
+    inset-inline: var(--space-3);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 479px) {
+  .market-bar-inner {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .market-status-btn,
+  .mode-link-btn {
+    font-size: 10.5px;
+  }
+  .trust-seals-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   11. PWA INSTALL BANNER, MODAL & STANDALONE MODE POLISH
+   ========================================================================== */
+.pwa-drawer-btn {
+  grid-column: 1 / -1;
+  border-color: var(--border-gold) !important;
+  color: var(--gold-primary) !important;
+  font-weight: 500;
+  text-align: center !important;
+}
+
+.pwa-install-banner {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  inset-inline: 14px;
+  max-width: 440px;
+  margin-inline: auto;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-float);
+  animation: toastIn 0.3s ease;
+}
+
+.pwa-banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pwa-banner-brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: #FDFCF9;
+  flex-shrink: 0;
+}
+
+.pwa-banner-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.pwa-banner-sub {
+  font-size: 10.5px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.pwa-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pwa-banner-close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.pwa-guide-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.pwa-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-primary);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.qv-zoom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+.qv-zoom-img.is-zoomed {
+  cursor: zoom-out;
+}
+
+@media all and (display-mode: standalone) {
+  .pwa-install-banner,
+  .pwa-install-trigger {
+    display: none !important;
+  }
 }

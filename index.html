@@ -2,12 +2,30 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#FDFCF9">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta id="meta-theme-color" name="theme-color" content="#FDFCF9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="طلای دیلان">
   <title>گالری طلا دیلان | طراحی و ساخت مستقیم طلای ۱۸ عیار از کارگاه</title>
   <meta name="description" content="گالری و کارگاه تخصصی طلای دیلان در بازار بزرگ تهران (پاساژ دلگشا، پلاک ۸۴) — تولید به مصرف طلای ۱۸ عیار، طلای لیزری سفارشی، بنکداری همکار و شمش استاندارد با ۵٪ اجرت بدون مالیات.">
-  <link rel="icon" type="image/png" href="assets/images/dilan-logo-gold.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('dilan_theme_v2') === 'dark') {
+          document.documentElement.classList.add('dark');
+          var mc = document.getElementById('meta-theme-color');
+          if (mc) mc.setAttribute('content', '#0B0A08');
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body data-page="home">
 
@@ -72,6 +90,11 @@
           <span class="hide-mobile" id="theme-label">تم شب</span>
         </button>
 
+        <button type="button" class="ghost-icon-btn hide-mobile pwa-install-trigger" id="pwa-header-install-btn" onclick="triggerPwaInstall()" hidden title="نصب نسخه وب‌اپ دیلان روی گوشی">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>نصب اپ</span>
+        </button>
+
         <button type="button" class="ghost-icon-btn cart-trigger" onclick="toggleCartDrawer(true)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span class="hide-mobile">استعلام</span>
@@ -94,6 +117,7 @@
         <a href="#studio" onclick="switchStudioTab('calculator'); toggleMobileNav(false)">ماشین‌حساب ۵٪</a>
         <a href="#wholesale" onclick="toggleMobileNav(false)">بنکداری همکاران</a>
         <button type="button" onclick="openModal('sizer-modal'); toggleMobileNav(false)">سایز انگشتر</button>
+        <button type="button" class="pwa-install-trigger pwa-drawer-btn" onclick="triggerPwaInstall(); toggleMobileNav(false)" hidden>نصب وب‌اپ دیلان</button>
       </div>
     </div>
   </header>
@@ -432,7 +456,7 @@
               </div>
 
               <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:20px;">
-                <div id="stack-preview-items" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:16px;"></div>
+                <div id="stack-preview-items" class="stack-preview-grid" style="margin-bottom:16px;"></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid var(--border-subtle);">
                   <div>
                     <div style="font-size:11px; color:var(--text-muted);">مجموع وزن ست ۱۸ عیار</div>
@@ -560,6 +584,7 @@
             <li><a href="#studio" onclick="switchStudioTab('calculator')">ماشین‌حساب شفافیت ۵٪</a></li>
             <li><a href="#wholesale">پورتال بنکداری</a></li>
             <li><a href="javascript:void(0)" onclick="openModal('sizer-modal')">تعیین سایز انگشتر</a></li>
+            <li class="pwa-install-trigger" hidden><a href="javascript:void(0)" onclick="triggerPwaInstall()">نصب وب‌اپ روی گوشی</a></li>
           </ul>
         </div>
 
@@ -650,7 +675,7 @@
   <!-- MODALS & CART DRAWER -->
   <div id="quickview-modal" class="backdrop" onclick="if(event.target===this) closeModal('quickview-modal')">
     <div class="modal-card">
-      <button type="button" class="ghost-icon-btn" style="position:absolute; top:16px; inset-inline-end:16px;" onclick="closeModal('quickview-modal')" aria-label="بستن">✕</button>
+      <button type="button" class="ghost-icon-btn modal-close-floating" onclick="closeModal('quickview-modal')" aria-label="بستن">✕</button>
       <div id="quickview-content"></div>
     </div>
   </div>
@@ -688,6 +713,9 @@
             <div id="sizer-result-readout" class="tnum" style="font-size:15px; font-weight:600; color:var(--gold-primary);">سایز ایران ۵۵ • US 7.25</div>
           </div>
         </div>
+        <p style="margin:0; font-size:11px; color:var(--text-muted); line-height:1.7;">
+          نکته برای موبایل: به دلیل تفاوت تراکم پیکسلی نمایشگر گوشی‌ها، اندازه‌گیری محیط انگشت با نخ (کادر بالا) دقیق‌ترین نتیجه را می‌دهد.
+        </p>
       </div>
     </div>
   </div>
@@ -826,6 +854,38 @@
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button type="button" class="btn btn-primary" onclick="window.print()">چاپ / ذخیره PDF</button>
         <button type="button" class="btn btn-outline" onclick="sendCartToWhatsApp()">ارسال در واتساپ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating PWA Install Banner -->
+  <div id="pwa-install-banner" class="pwa-install-banner" role="region" aria-label="نصب نسخه وب‌اپلیکیشن دیلان" hidden>
+    <div class="pwa-banner-brand">
+      <img src="assets/icons/icon-192.png" alt="آیکون گالری طلا دیلان" width="40" height="40">
+      <div>
+        <div class="pwa-banner-title">وب‌اپ گالری طلا دیلان</div>
+        <div id="pwa-banner-sub" class="pwa-banner-sub">افزودن به صفحه اصلی گوشی بدون نیاز به مرورگر</div>
+      </div>
+    </div>
+    <div class="pwa-banner-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="pwa-banner-install-btn" onclick="triggerPwaInstall()">نصب</button>
+      <button type="button" class="ghost-icon-btn pwa-banner-close" onclick="dismissPwaBanner()" aria-label="بستن پیشنهاد نصب">✕</button>
+    </div>
+  </div>
+
+  <!-- Manual / iOS PWA Install Guide Modal -->
+  <div id="pwa-install-modal" class="backdrop" onclick="if(event.target===this) closeModal('pwa-install-modal')">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="assets/icons/icon-192.png" alt="طلای دیلان" style="width:36px; height:36px; border-radius:6px; border:1px solid var(--border-gold);">
+          <h3 class="font-editorial" style="margin:0; font-size:19px; font-weight:500;">نصب گالری دیلان روی گوشی</h3>
+        </div>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('pwa-install-modal')" aria-label="بستن">✕</button>
+      </div>
+      <div id="pwa-install-guide-body"></div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('pwa-install-modal')">متوجه شدم</button>
       </div>
     </div>
   </div>

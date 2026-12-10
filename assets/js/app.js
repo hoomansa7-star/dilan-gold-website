@@ -68,12 +68,20 @@ function showToast(message) {
 }
 
 /* --- Theme & Mobile Nav --- */
+function syncThemeMeta(isDark) {
+  const themeMeta = document.getElementById('meta-theme-color');
+  if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0B0A08' : '#FDFCF9');
+  const appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (appleStatus) appleStatus.setAttribute('content', isDark ? 'black-translucent' : 'default');
+}
+
 function toggleTheme() {
   const root = document.documentElement;
   const isDark = root.classList.toggle('dark');
   const label = document.getElementById('theme-label');
   if (label) label.textContent = isDark ? 'تم سفید' : 'تم شب';
-  localStorage.setItem('dilan_theme_v2', isDark ? 'dark' : 'light');
+  syncThemeMeta(isDark);
+  try { localStorage.setItem('dilan_theme_v2', isDark ? 'dark' : 'light'); } catch (_) {}
 }
 
 function toggleMobileNav(forceState) {
@@ -398,20 +406,62 @@ function resetCatalogFilters() {
   setCategory('all');
 }
 
-/* --- Quick View Macro Modal --- */
+/* --- Quick View Macro Modal (Pointer Hover + Mobile Tap Zoom) --- */
+function moveQuickViewZoom(img, event) {
+  if (!window.matchMedia('(hover: hover)').matches || img.classList.contains('is-zoomed')) return;
+  const rect = img.getBoundingClientRect();
+  const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+  const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+  img.style.transformOrigin = `${x}% ${y}%`;
+  img.style.transform = 'scale(1.65)';
+}
+
+function resetQuickViewZoom(img) {
+  if (!img || img.classList.contains('is-zoomed')) return;
+  img.style.transform = 'scale(1)';
+}
+
+function toggleQuickViewZoom(img, event) {
+  if (!img) return;
+  const hint = document.getElementById('qv-zoom-hint');
+  if (img.classList.contains('is-zoomed')) {
+    img.classList.remove('is-zoomed');
+    img.style.transform = 'scale(1)';
+    if (hint) {
+      hint.textContent = window.matchMedia('(hover: hover)').matches
+        ? 'بزرگنمایی ماکرو با نشانگر یا کلیک'
+        : 'لمس برای بزرگنمایی ماکرو';
+    }
+    return;
+  }
+  const rect = img.getBoundingClientRect();
+  const clientX = event.clientX || (rect.left + rect.width / 2);
+  const clientY = event.clientY || (rect.top + rect.height / 2);
+  const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+  const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+  img.classList.add('is-zoomed');
+  img.style.transformOrigin = `${x}% ${y}%`;
+  img.style.transform = 'scale(1.85)';
+  if (hint) hint.textContent = 'برای بازگشت دوباره لمس یا کلیک کنید';
+}
+
 function openQuickView(productId) {
   const p = window.DILAN_PRODUCTS.find(item => item.id === productId);
   if (!p) return;
   const pricing = computeProductPrice(p);
+  const zoomHintText = window.matchMedia('(hover: hover)').matches
+    ? 'بزرگنمایی ماکرو با نشانگر یا کلیک'
+    : 'لمس برای بزرگنمایی ماکرو';
 
   const html = `
     <div class="studio-split">
       <div>
         <div style="border-radius:2px; overflow:hidden; border:1px solid var(--border-subtle); background:var(--bg-surface); aspect-ratio:4/5; position:relative;">
-          <img id="qv-main-img" src="${p.image}" alt="${p.title}" style="width:100%; height:100%; object-fit:cover; transition:transform 0.25s ease;"
-               onmousemove="this.style.transformOrigin=((event.offsetX/this.offsetWidth)*100)+'% '+((event.offsetY/this.offsetHeight)*100)+'%'; this.style.transform='scale(1.65)';"
-               onmouseleave="this.style.transform='scale(1)';">
-          <span style="position:absolute; bottom:10px; inset-inline-start:10px; font-size:10px; background:rgba(21,19,16,0.75); color:#FDFCF9; padding:4px 10px;">بزرگنمایی ماکرو با نشانگر</span>
+          <img id="qv-main-img" class="qv-zoom-img" src="${p.image}" alt="${p.title}"
+               onmousemove="moveQuickViewZoom(this, event)"
+               onmouseleave="resetQuickViewZoom(this)"
+               onclick="toggleQuickViewZoom(this, event)">
+          <span id="qv-zoom-hint" style="position:absolute; bottom:10px; inset-inline-start:10px; font-size:10px; background:rgba(21,19,16,0.75); color:#FDFCF9; padding:4px 10px; pointer-events:none;">${zoomHintText}</span>
         </div>
       </div>
 
@@ -1017,22 +1067,209 @@ function initScrollReveal() {
   revealVisibleSections();
 }
 
+/* --- PWA Install & Service Worker --- */
+const PWA_DISMISS_KEY = 'dilan_pwa_dismissed_v1';
+let deferredInstallPrompt = null;
+
+function isPwaStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /ipad|iphone|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isMobileViewport() {
+  return window.matchMedia('(max-width: 900px)').matches ||
+    /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+}
+
+function isInAppWebView() {
+  return /Instagram|FBAN|FBAV|Telegram|WhatsApp|Line/i.test(navigator.userAgent);
+}
+
+function wasPwaBannerDismissed() {
+  try {
+    const raw = localStorage.getItem(PWA_DISMISS_KEY);
+    if (!raw) return false;
+    const elapsedMs = Date.now() - Number(raw);
+    return elapsedMs >= 0 && elapsedMs < 7 * 24 * 60 * 60 * 1000;
+  } catch (_) {
+    return false;
+  }
+}
+
+function setPwaInstallTriggersVisible(visible) {
+  document.querySelectorAll('.pwa-install-trigger').forEach(el => {
+    el.hidden = !visible;
+  });
+}
+
+function showPwaInstallBanner(isIosMode) {
+  const banner = document.getElementById('pwa-install-banner');
+  if (!banner || isPwaStandalone() || wasPwaBannerDismissed()) return;
+  const sub = document.getElementById('pwa-banner-sub');
+  const btn = document.getElementById('pwa-banner-install-btn');
+  if (isIosMode) {
+    if (sub) sub.textContent = 'در سافاری روی صفحه اصلی آیفون اضافه کنید';
+    if (btn) btn.textContent = 'آموزش نصب';
+  } else {
+    if (sub) sub.textContent = 'افزودن به صفحه اصلی گوشی بدون نیاز به مرورگر';
+    if (btn) btn.textContent = 'نصب';
+  }
+  banner.hidden = false;
+}
+
+function hidePwaInstallBanner() {
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.hidden = true;
+}
+
+function dismissPwaBanner() {
+  hidePwaInstallBanner();
+  try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch (_) {}
+}
+
+function showPwaInstallGuide() {
+  const body = document.getElementById('pwa-install-guide-body');
+  if (!body) return;
+
+  if (isInAppWebView()) {
+    body.innerHTML = `
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
+        شما سایت را داخل مرورگر داخلی اپلیکیشن (اینستاگرام / تلگرام / واتساپ) باز کرده‌اید. برای نصب وب‌اپ:
+      </p>
+      <ol class="pwa-guide-steps">
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه بالای صفحه را بزنید و گزینه <strong>Open in Chrome</strong> یا <strong>Open in Safari</strong> را انتخاب کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>پس از باز شدن در مرورگر اصلی، گزینه نصب یا افزودن به صفحه اصلی را بزنید.</span></li>
+      </ol>
+    `;
+  } else if (isIosDevice()) {
+    body.innerHTML = `
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
+        در گوشی‌های آیفون و آیپد (مرورگر <strong>Safari</strong>) با سه مرحله ساده وب‌اپ دیلان به صفحه اصلی اضافه می‌شود:
+      </p>
+      <ol class="pwa-guide-steps">
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>در نوار پایین مرورگر سافاری، دکمه اشتراک‌گذاری (<strong>Share</strong> با آیکون مربع و فلش رو به بالا) را لمس کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>صفحه بازشده را به پایین بکشید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>در بالا سمت راست دکمه <strong>Add</strong> را بزنید تا آیکون «طلای دیلان» روی گوشی ظاهر شود.</span></li>
+      </ol>
+    `;
+  } else {
+    body.innerHTML = `
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
+        برای نصب وب‌اپ دیلان روی اندروید یا دسکتاپ در مرورگر <strong>Chrome / Edge</strong>:
+      </p>
+      <ol class="pwa-guide-steps">
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه مرورگر (بالا سمت راست یا چپ) را باز کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>گزینه <strong>Install app</strong> یا <strong>Add to Home screen</strong> (نصب برنامه / افزودن به صفحه اصلی) را بزنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>تأیید نصب (<strong>Install</strong>) را انتخاب کنید تا آیکون دیلان کنار سایر برنامه‌های شما قرار بگیرد.</span></li>
+      </ol>
+    `;
+  }
+  openModal('pwa-install-modal');
+}
+
+async function triggerPwaInstall() {
+  if (isPwaStandalone()) {
+    showToast('وب‌اپ گالری طلا دیلان هم‌اکنون در حالت نصب‌شده باز است.');
+    return;
+  }
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        hidePwaInstallBanner();
+        setPwaInstallTriggersVisible(false);
+        showToast('در حال نصب وب‌اپ گالری طلا دیلان...');
+      }
+      deferredInstallPrompt = null;
+      return;
+    } catch (_) {}
+  }
+  showPwaInstallGuide();
+}
+
+function registerPwaServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const isSecureContext = window.location.protocol === 'https:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  if (!isSecureContext) return;
+
+  const register = () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  };
+  if (document.readyState === 'complete') {
+    register();
+  } else {
+    window.addEventListener('load', register, { once: true });
+  }
+}
+
+function initPWA() {
+  registerPwaServiceWorker();
+
+  if (isPwaStandalone()) {
+    setPwaInstallTriggersVisible(false);
+    hidePwaInstallBanner();
+    return;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    setPwaInstallTriggersVisible(true);
+    if (isMobileViewport()) {
+      showPwaInstallBanner(false);
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hidePwaInstallBanner();
+    setPwaInstallTriggersVisible(false);
+    showToast('وب‌اپ گالری طلا دیلان با موفقیت روی دستگاه نصب شد.');
+  });
+
+  if (isIosDevice() && !isInAppWebView()) {
+    setPwaInstallTriggersVisible(true);
+    showPwaInstallBanner(true);
+  } else if (isMobileViewport()) {
+    // Keep drawer/footer install guide reachable on mobile browsers without native prompt
+    setPwaInstallTriggersVisible(true);
+  }
+}
+
 /* --- Initialize Everything --- */
 document.addEventListener('DOMContentLoaded', () => {
   loadPersistedState();
 
   const savedTheme = localStorage.getItem('dilan_theme_v2');
-  if (savedTheme === 'dark') {
+  const isDark = savedTheme === 'dark';
+  if (isDark) {
     document.documentElement.classList.add('dark');
     const lbl = document.getElementById('theme-label');
     if (lbl) lbl.textContent = 'تم سفید';
   }
+  syncThemeMeta(isDark);
 
   if (isCategoryPage()) {
     state.activeCategory = getCategoryFromUrl();
     window.addEventListener('popstate', () => {
       setCategory(getCategoryFromUrl(), false);
     });
+  } else {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam && ['laser', 'calculator', 'stack'].includes(tabParam)) {
+      switchStudioTab(tabParam);
+    }
+    if (params.get('modal') === 'sizer') {
+      openModal('sizer-modal');
+    }
   }
 
   if (state.gold18kRate) {
@@ -1056,6 +1293,20 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCart();
   initScrollReveal();
   initInteractiveMotion();
+  initPWA();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.backdrop.open').forEach(el => {
+      if (el.id === 'video-modal') {
+        closeVideoModal();
+      } else {
+        el.classList.remove('open');
+      }
+    });
+    toggleCartDrawer(false);
+    toggleMobileNav(false);
+  });
 
   if (document.getElementById('hero-main-img')) {
     setInterval(() => {
