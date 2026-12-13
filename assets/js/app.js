@@ -807,10 +807,15 @@ function renderCategoryHero() {
 function renderCatalogTabs() {
   const tabsWrap = document.getElementById('catalog-tabs');
   if (!tabsWrap) return;
-  const tabs = window.DILAN_CATEGORIES.map(c => ({ id: c.id, title: c.title }));
+  const tabs = window.DILAN_CATEGORIES.map(c => {
+    const cnt = c.id === 'all'
+      ? window.DILAN_PRODUCTS.length
+      : window.DILAN_PRODUCTS.filter(p => p.category === c.id).length;
+    return { id: c.id, title: c.title, cnt };
+  });
   tabsWrap.innerHTML = tabs.map(t => `
     <button type="button" class="filter-tab ${state.activeCategory === t.id ? 'active' : ''}" onclick="setCategory('${t.id}')">
-      ${t.title}
+      ${t.title} <span class="tnum" style="opacity:0.7; font-size:10.5px;">(${toFaDigits(t.cnt)})</span>
     </button>
   `).join('');
 }
