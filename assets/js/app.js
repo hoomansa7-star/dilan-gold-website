@@ -1,20 +1,45 @@
 /* ==========================================================================
-   DILAN GOLD GALLERY & ATELIER — INTERACTIVE ENGINE
-   - Minimal Gallery Catalog with slide-up hover action tray
-   - Honest "در حال بروزرسانی" price state with optional manual rate test
-   - Smooth Cursor Warm Gold Halo + Scroll Progress Thread
-   - Custom SVG jewelry motifs + Laser Studio + 5% Calculator + Stack Builder
+   DILAN GOLD BONAKDARI & ATELIER — B2B INTERACTIVE ENGINE
+   - 3-State Partner Verification Gate: guest -> pending -> approved
+   - Wholesale wages, rates & ordering strictly gated behind guild verification
+   - Keeps honest "در حال بروزرسانی" market rate state after approval until set
+   - Multi-page state persistence, Macro zoom, B2B Calculators, PWA & Service Worker
    ========================================================================== */
+
+const DILAN_STATE_KEY = 'dilan_state_v2';
+const DILAN_ACTIVATION_CODES = ['75084', 'DILAN-750', 'DLN-B2B'];
+
+function defaultPartnerState() {
+  return {
+    status: 'guest', // 'guest' | 'pending' | 'approved'
+    applicationId: null,
+    submittedAt: null,
+    shopName: '',
+    ownerName: '',
+    province: 'تهران',
+    city: '',
+    phone: '',
+    landline: '',
+    activityType: 'طلافروشی ویترین‌دار',
+    licenseNo: '',
+    postalCode: '',
+    address: '',
+    docName: '',
+    docPreviewData: ''
+  };
+}
 
 const state = {
   gold18kRate: null,
   buy18kRate: null,
-  mode: 'retail',
   activeCategory: 'all',
   readyOnly: false,
-  wishlist: [],
   cart: [],
-  heroSlideIndex: 0
+  heroSlideIndex: 0,
+  partner: defaultPartnerState(),
+  partnerModalTab: 'register',
+  draftDocName: '',
+  draftDocPreviewData: ''
 };
 
 const LASER_MOTIF_SVGS = {
@@ -25,10 +50,27 @@ const LASER_MOTIF_SVGS = {
   none: ''
 };
 
-/* --- Formatting Helpers --- */
+/* --- Formatting & Safety Helpers --- */
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function toFaDigits(input) {
-  const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const map = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
   return String(input).replace(/\d/g, d => map[Number(d)]);
+}
+
+function normalizeAsciiDigits(input) {
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  return String(input ?? '')
+    .replace(/[۰-۹]/g, ch => String(fa.indexOf(ch)))
+    .replace(/[٠-٩]/g, ch => String(ar.indexOf(ch)));
 }
 
 function formatToman(amount) {
@@ -40,15 +82,24 @@ function formatGrams(g) {
   return toFaDigits(Number(g).toFixed(2)) + ' گرم';
 }
 
+function isPartnerApproved() {
+  return state.partner?.status === 'approved';
+}
+
 function computeProductPrice(product) {
-  const wagePct = state.mode === 'b2b' ? product.wholesaleWage : product.retailWage;
+  const approved = isPartnerApproved();
+  const wagePct = Number(product.wholesaleWage ?? product.retailWage ?? 3.8);
+  if (!approved) {
+    return { approved: false, synced: false, rawGold: null, wagePct: null, wageAmount: null, total: null };
+  }
   if (!state.gold18kRate) {
-    return { synced: false, rawGold: null, wagePct, wageAmount: null, total: null };
+    return { approved: true, synced: false, rawGold: null, wagePct, wageAmount: null, total: null };
   }
   const karatFactor = product.carat / 750;
   const rawGold = product.weight * state.gold18kRate * karatFactor;
   const wageAmount = rawGold * (wagePct / 100);
   return {
+    approved: true,
     synced: true,
     rawGold,
     wagePct,
@@ -64,7 +115,7 @@ function showToast(message) {
   el.className = 'toast-item';
   el.textContent = message;
   stack.appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+  setTimeout(() => el.remove(), 3400);
 }
 
 /* --- Theme & Mobile Nav --- */
@@ -102,6 +153,7 @@ function selectHeroSlide(idx) {
   const img = document.getElementById('hero-main-img');
   const kicker = document.getElementById('hero-slide-kicker');
   const title = document.getElementById('hero-slide-title');
+  if (!img || !kicker || !title) return;
 
   img.style.opacity = '0.35';
   setTimeout(() => {
@@ -115,8 +167,6 @@ function selectHeroSlide(idx) {
     btn.classList.toggle('active', i === idx);
   });
 }
-
-const DILAN_STATE_KEY = 'dilan_state_v2';
 
 function isCategoryPage() {
   return document.body?.dataset?.page === 'category';
@@ -133,10 +183,9 @@ function savePersistedState() {
   try {
     localStorage.setItem(DILAN_STATE_KEY, JSON.stringify({
       cart: state.cart,
-      wishlist: state.wishlist,
-      mode: state.mode,
       gold18kRate: state.gold18kRate,
-      buy18kRate: state.buy18kRate
+      buy18kRate: state.buy18kRate,
+      partner: state.partner
     }));
   } catch (_) {}
 }
@@ -147,47 +196,565 @@ function loadPersistedState() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (Array.isArray(saved.cart)) state.cart = saved.cart;
-    if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
-    if (saved.mode === 'b2b' || saved.mode === 'retail') state.mode = saved.mode;
     if (typeof saved.gold18kRate === 'number' && saved.gold18kRate > 0) state.gold18kRate = saved.gold18kRate;
     if (typeof saved.buy18kRate === 'number' && saved.buy18kRate > 0) state.buy18kRate = saved.buy18kRate;
+    if (saved.partner && typeof saved.partner === 'object') {
+      state.partner = { ...defaultPartnerState(), ...saved.partner };
+      if (!['guest', 'pending', 'approved'].includes(state.partner.status)) {
+        state.partner.status = 'guest';
+      }
+    }
   } catch (_) {}
 }
 
-/* --- Purchase Mode Switch --- */
-function setPurchaseMode(mode, silent = false) {
-  state.mode = mode;
-  document.getElementById('mode-retail-btn')?.classList.toggle('active', mode === 'retail');
-  document.getElementById('mode-b2b-btn')?.classList.toggle('active', mode === 'b2b');
-
-  const eyebrow = document.getElementById('catalog-mode-eyebrow');
-  const heroWage = document.getElementById('hero-wage-stat');
-  const drawerMode = document.getElementById('drawer-mode-label');
-
-  if (mode === 'b2b') {
-    if (eyebrow) {
-      eyebrow.textContent = isCategoryPage()
-        ? 'فروش عمده و بنکداری • اجرت همکار (۳.۵٪ تا ۳.۹٪)'
-        : 'آثار منتخب بنکداری • اجرت همکار (۳.۵٪ تا ۳.۹٪)';
-    }
-    if (heroWage) heroWage.textContent = '۳.۵٪+';
-    if (drawerMode) drawerMode.textContent = 'بنکداری همکار (عمده)';
-    if (!silent) showToast('حالت بنکداری همکار فعال شد.');
-  } else {
-    if (eyebrow) {
-      eyebrow.textContent = isCategoryPage()
-        ? 'عرضه مستقیم کارگاهی • اجرت ۵٪ بدون مالیات'
-        : 'آثار منتخب کارگاه • اجرت کارگاهی ۵٪';
-    }
-    if (heroWage) heroWage.textContent = '۵٪';
-    if (drawerMode) drawerMode.textContent = 'خرده‌فروشی (اجرت ۵٪)';
-    if (!silent) showToast('حالت خریدار تکی (۵٪ اجرت) فعال شد.');
+/* --- Partner Verification Gate & UI Sync --- */
+function handleRateBarClick() {
+  if (!isPartnerApproved()) {
+    showToast('مشاهده و تنظیم مظنه همکار پس از ثبت‌نام و تایید هویت واحد صنفی فعال می‌شود.');
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
   }
-  savePersistedState();
+  openModal('rate-modal');
+}
+
+function refreshAllPartnerViews() {
+  renderPartnerPortalUI();
+  syncHeaderMarketUI();
   renderCatalog();
   updateLaserStudio();
+  updateGoldCalculator();
   updateStackBuilder();
   renderCart();
+}
+
+function renderPartnerPortalUI() {
+  const p = state.partner;
+  const approved = isPartnerApproved();
+  const isPending = p.status === 'pending';
+
+  // 1. Top utility bar status
+  const barArea = document.getElementById('partner-bar-area');
+  if (barArea) {
+    if (approved) {
+      barArea.innerHTML = `
+        <span class="partner-status-pill status-approved">همکار تاییدشده: ${escHtml(p.shopName || 'واحد صنفی')}</span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('status')">پنل همکار</button>
+      `;
+    } else if (isPending) {
+      barArea.innerHTML = `
+        <span class="partner-status-pill status-pending">در انتظار تایید مدیریت (${escHtml(p.shopName || p.applicationId)})</span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('status')">پیگیری / کد تایید</button>
+      `;
+    } else {
+      barArea.innerHTML = `
+        <span class="partner-status-pill status-guest">حساب مهمان • قیمت قفل</span>
+        <span class="mode-divider" aria-hidden="true"></span>
+        <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('register')">ثبت‌نام / ورود همکاران</button>
+      `;
+    }
+  }
+
+  // 2. Header Partner CTA button
+  const headerBtn = document.getElementById('header-partner-btn');
+  const headerLabel = document.getElementById('header-partner-label');
+  if (headerBtn && headerLabel) {
+    headerBtn.classList.toggle('is-pending', isPending);
+    headerBtn.classList.toggle('is-approved', approved);
+    const svgEl = headerBtn.querySelector('svg');
+    if (svgEl) {
+      svgEl.outerHTML = approved
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+        : isPending
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    }
+    headerLabel.textContent = approved
+      ? 'پنل همکار'
+      : (isPending ? 'در انتظار تایید' : 'ثبت‌نام همکار');
+  }
+
+  // 3. Homepage Hero CTA & Wage metric
+  const heroBtn = document.getElementById('hero-partner-cta');
+  const heroLabel = document.getElementById('hero-partner-cta-label');
+  const heroWageStat = document.getElementById('hero-wage-stat');
+  if (heroBtn && heroLabel) {
+    if (approved) {
+      heroLabel.textContent = 'مشاهده لیست قیمت و ثبت حواله';
+      heroBtn.onclick = () => {
+        document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' });
+      };
+    } else if (isPending) {
+      heroLabel.textContent = 'پیگیری تایید و ورود کد فعال‌سازی';
+      heroBtn.onclick = () => openPartnerPortal('status');
+    } else {
+      heroLabel.textContent = 'ثبت‌نام همکاران و ارسال مشخصات';
+      heroBtn.onclick = () => openPartnerPortal('register');
+    }
+  }
+  if (heroWageStat) {
+    heroWageStat.textContent = approved ? '۳.۵٪ – ۳.۹٪' : 'پس از تایید مدیریت';
+  }
+
+  // 4. Catalog Eyebrow & Rate Trigger
+  const eyebrow = document.getElementById('catalog-mode-eyebrow');
+  if (eyebrow) {
+    if (approved) {
+      eyebrow.textContent = isCategoryPage()
+        ? 'پخش عمده همکار تاییدشده • اجرت بنکداری (۳.۵٪ – ۳.۹٪)'
+        : 'ویترین همکار تاییدشده • اجرت بنکداری (۳.۵٪ – ۳.۹٪)';
+    } else {
+      eyebrow.textContent = isCategoryPage()
+        ? 'پخش عمده کارگاهی • قیمت و اجرت ویژه همکاران تاییدشده'
+        : 'کاتالوگ پرفروش ویترین • قیمت و اجرت ویژه همکاران تاییدشده';
+    }
+  }
+
+  const rateBtn = document.getElementById('catalog-rate-btn');
+  if (rateBtn) {
+    rateBtn.textContent = approved ? 'تنظیم مظنه دستی همکار' : 'ثبت‌نام برای مشاهده قیمت';
+  }
+
+  // 5. Catalog Gate Notice Banner
+  const banner = document.getElementById('catalog-partner-banner');
+  if (banner) {
+    if (approved) {
+      banner.innerHTML = `
+        <div class="b2b-gate-banner is-approved">
+          <div class="b2b-gate-banner-copy">
+            <div class="b2b-gate-banner-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:600; color:var(--text-primary);">حساب همکاری «${escHtml(p.shopName)}» فعال است</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">اجرت‌های عمده، جزئیات پکی و ثبت حواله وزن طلایی در سراسر کاتالوگ باز شده‌اند.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openPartnerPortal('status')">مشاهده پنل همکار</button>
+        </div>
+      `;
+    } else if (isPending) {
+      banner.innerHTML = `
+        <div class="b2b-gate-banner">
+          <div class="b2b-gate-banner-copy">
+            <div class="b2b-gate-banner-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:600; color:var(--text-primary);">پرونده «${escHtml(p.shopName)}» (${escHtml(p.applicationId)}) در انتظار تایید مدیریت است</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">مدارک ثبت شد؛ جهت تسریع تایید پرونده در واتساپ ارسال کنید یا کد فعال‌سازی دریافتی را وارد نمایید.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="sendPartnerRegistrationToWhatsApp()">ارسال مدارک در واتساپ</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openPartnerPortal('status')">ورود کد تایید</button>
+          </div>
+        </div>
+      `;
+    } else {
+      banner.innerHTML = `
+        <div class="b2b-gate-banner">
+          <div class="b2b-gate-banner-copy">
+            <div class="b2b-gate-banner-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:600; color:var(--text-primary);">نمایش اجرت عمده و قیمت‌ها صرفاً پس از ثبت‌نام و تایید همکار</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">طلافروشان و گالری‌های محترم ابتدا مشخصات واحد صنفی و پروانه کسب خود را ثبت کنند.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openPartnerPortal('register')">ثبت‌نام واحد صنفی</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openPartnerPortal('login')">ورود همکار با کد</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // 6. Pre-fill Drawer inputs if empty
+  const cartShopInput = document.getElementById('checkout-customer-name');
+  const cartPhoneInput = document.getElementById('checkout-customer-phone');
+  if (cartShopInput && p.shopName && !cartShopInput.value) cartShopInput.value = p.shopName;
+  if (cartPhoneInput && p.phone && !cartPhoneInput.value) cartPhoneInput.value = p.phone;
+}
+
+function openPartnerPortal(mode) {
+  if (mode === 'login' || mode === 'register') {
+    state.partnerModalTab = mode;
+  } else if (state.partner.status === 'guest') {
+    state.partnerModalTab = 'register';
+  }
+  renderPartnerModalBody();
+  openModal('b2b-modal');
+}
+
+function switchPartnerModalTab(tab) {
+  state.partnerModalTab = tab;
+  renderPartnerModalBody();
+}
+
+function handleDocFileChange(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  state.draftDocName = file.name;
+  state.draftDocPreviewData = '';
+
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 340;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          state.draftDocPreviewData = canvas.toDataURL('image/jpeg', 0.72);
+        } catch (_) {}
+        updateDocPreviewBox();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    updateDocPreviewBox();
+  }
+}
+
+function updateDocPreviewBox() {
+  const wrap = document.getElementById('b2b-doc-preview-box');
+  if (!wrap) return;
+  if (!state.draftDocName) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="b2b-upload-preview">
+      ${state.draftDocPreviewData ? `<img src="${state.draftDocPreviewData}" alt="پیش‌نمایش مدرک صنفی">` : ''}
+      <div>
+        <div style="font-weight:600; color:var(--text-primary);">${escHtml(state.draftDocName)}</div>
+        <div style="color:var(--text-secondary);">پیوست آماده تایید و ارسال همراه مشخصات</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPartnerModalBody() {
+  const body = document.getElementById('b2b-modal-body');
+  const titleEl = document.getElementById('b2b-modal-title');
+  if (!body) return;
+
+  const p = state.partner;
+
+  // Approved Partner Profile View
+  if (p.status === 'approved') {
+    if (titleEl) titleEl.textContent = 'پنل اختصاصی همکار تاییدشده';
+    body.innerHTML = `
+      <div class="b2b-status-card is-approved">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="partner-status-pill status-approved">✓ تایید مدیریت دیلان</span>
+            <h4 style="margin:8px 0 0; font-size:17px; font-weight:600;">${escHtml(p.shopName || 'گالری همکار')}</h4>
+          </div>
+          <span class="tnum" style="font-size:12px; color:var(--emerald); font-weight:600;">کد عضویت: ${escHtml(p.applicationId || 'DLN-VIP')}</span>
+        </div>
+
+        <div class="b2b-dossier-grid">
+          <div><span style="color:var(--text-muted);">مدیر / صاحب جواز:</span> <strong>${escHtml(p.ownerName || 'همکار صنف')}</strong></div>
+          <div><span style="color:var(--text-muted);">استان و شهر:</span> <strong>${escHtml([p.province, p.city].filter(Boolean).join(' - ') || '—')}</strong></div>
+          <div><span style="color:var(--text-muted);">شماره تماس:</span> <strong class="ltr-num tnum" dir="ltr">${escHtml(p.phone || '—')}</strong></div>
+          <div><span style="color:var(--text-muted);">پروانه / شناسه صنفی:</span> <strong class="tnum">${escHtml(p.licenseNo || 'تاییدشده')}</strong></div>
+        </div>
+
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
+          دسترسی شما به مشاهده درصد اجرت همکاری (۳.۵٪ تا ۳.۹٪)، محاسبه‌گر تسویه آبشده، تنظیم مظنه و ثبت حواله عمده فعال است.
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="closeModal('b2b-modal'); openModal('rate-modal');">تنظیم مظنه ۱۸ عیار</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('b2b-modal'); toggleCartDrawer(true);">باز کردن حواله عمده</button>
+          <button type="button" class="btn-text-link" style="background:none; border-top:0; border-inline:0; cursor:pointer; color:var(--rose);" onclick="logoutPartnerAccount()">خروج از حساب همکار</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Pending Verification Status View
+  if (p.status === 'pending' && state.partnerModalTab !== 'register-edit') {
+    if (titleEl) titleEl.textContent = 'پرونده همکار در انتظار تایید مدیریت';
+    body.innerHTML = `
+      <div class="b2b-status-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <span class="partner-status-pill status-pending">⏳ در انتظار بررسی و تایید مدیر بنکداری</span>
+          <span class="tnum" style="font-size:12px; color:var(--gold-primary); font-weight:600;">کد پیگیری: ${escHtml(p.applicationId)}</span>
+        </div>
+
+        <p style="margin:0; font-size:12.5px; color:var(--text-secondary); line-height:1.85;">
+          اطلاعات فروشگاه شما ثبت گردید. طبق ضوابط صنف طلا، قیمت‌ها و درصد اجرت‌های عمده تا زمان تایید جواز کسب قفل می‌مانند. لطفاً مشخصات را در واتساپ برای مدیریت ارسال کنید تا کد فعال‌سازی دریافت نمایید.
+        </p>
+
+        <div class="b2b-dossier-grid">
+          <div><span style="color:var(--text-muted);">واحد صنفی:</span> <strong>${escHtml(p.shopName)}</strong></div>
+          <div><span style="color:var(--text-muted);">نام مدیر:</span> <strong>${escHtml(p.ownerName)}</strong></div>
+          <div><span style="color:var(--text-muted);">موقعیت:</span> <strong>${escHtml(p.province)} • ${escHtml(p.city)}</strong></div>
+          <div><span style="color:var(--text-muted);">موبایل واتساپ:</span> <strong class="ltr-num tnum" dir="ltr">${escHtml(p.phone)}</strong></div>
+          <div><span style="color:var(--text-muted);">تلفن مغازه:</span> <strong class="ltr-num tnum" dir="ltr">${escHtml(p.landline)}</strong></div>
+          <div><span style="color:var(--text-muted);">جواز کسب:</span> <strong class="tnum">${escHtml(p.licenseNo)}</strong></div>
+          <div style="grid-column:1/-1;"><span style="color:var(--text-muted);">مدرک پیوست‌شده:</span> <strong>${escHtml(p.docName || 'ارسال از طریق واتساپ')}</strong></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="sendPartnerRegistrationToWhatsApp()">
+          ارسال مشخصات پرونده در واتساپ مدیریت دیلان
+        </button>
+
+        <form onsubmit="submitActivationCode(event)" style="display:grid; gap:10px; padding-top:12px; border-top:1px dashed var(--border-gold);">
+          <label class="field-label" for="pending-activation-code">کد فعال‌سازی دریافت‌شده از مدیریت را وارد کنید:</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="pending-activation-code" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید مدیریت..." style="flex:1; min-width:180px;">
+            <button type="submit" class="btn btn-outline">تایید و نمایش قیمت‌ها</button>
+          </div>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:11.5px;">
+          <button type="button" class="btn-text-link" style="background:none; border-top:0; border-inline:0; cursor:pointer;" onclick="editPendingRegistration()">ویرایش اطلاعات پرونده</button>
+          <button type="button" class="btn-text-link" style="background:none; border-top:0; border-inline:0; cursor:pointer; color:var(--text-muted);" onclick="logoutPartnerAccount()">لغو و بازگشت</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Guest (Register / Code Login Tabs)
+  if (titleEl) titleEl.textContent = 'ثبت‌نام واحدهای صنفی و احراز هویت';
+  const activeTab = state.partnerModalTab === 'login' ? 'login' : 'register';
+  const preDoc = p.docName || state.draftDocName;
+  const preDocImg = p.docPreviewData || state.draftDocPreviewData;
+  if (preDoc && !state.draftDocName) state.draftDocName = preDoc;
+  if (preDocImg && !state.draftDocPreviewData) state.draftDocPreviewData = preDocImg;
+
+  body.innerHTML = `
+    <div class="b2b-modal-tabs" role="tablist">
+      <button type="button" class="b2b-modal-tab ${activeTab === 'register' ? 'active' : ''}" onclick="switchPartnerModalTab('register')">
+        ثبت‌نام مغازه / گالری جدید
+      </button>
+      <button type="button" class="b2b-modal-tab ${activeTab === 'login' ? 'active' : ''}" onclick="switchPartnerModalTab('login')">
+        ورود همکار تاییدشده (با کد)
+      </button>
+    </div>
+
+    ${activeTab === 'login' ? `
+      <p style="font-size:12.5px; font-weight:300; color:var(--text-secondary); margin-top:0; line-height:1.85;">
+        اگر پیش‌تر مشخصات مغازه شما توسط مدیریت بنکداری دیلان تایید شده است، نام گالری و کد فعال‌سازی اختصاصی خود را وارد نمایید تا لیست قیمت و اجرت همکاران باز شود.
+      </p>
+      <form onsubmit="submitPartnerLogin(event)" style="display:grid; gap:12px;">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="login-shop-name">نام گالری / واحد صنفی</label>
+            <input type="text" id="login-shop-name" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا">
+          </div>
+          <div>
+            <label class="field-label" for="login-phone">شماره همراه همکار</label>
+            <input type="tel" id="login-phone" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="login-activation-code">کد فعال‌سازی دریافتی از مدیریت دیلان</label>
+          <input type="text" id="login-activation-code" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید همکار">
+        </div>
+        <button type="submit" class="btn btn-primary">تایید حساب و بازگشایی قیمت‌ها</button>
+      </form>
+    ` : `
+      <p style="font-size:12.5px; font-weight:300; color:var(--text-secondary); margin-top:0; line-height:1.85;">
+        جهت حفظ حریم قیمت‌های عمده در صنف طلا، ابتدا مشخصات مغازه و شماره پروانه کسب را ثبت کنید؛ پس از بررسی و تایید مدیریت، دسترسی به اجرت‌ها و ثبت حواله باز می‌شود.
+      </p>
+      <form onsubmit="submitB2BForm(event)" style="display:grid; gap:12px;">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-shop-name">نام گالری / واحد صنفی *</label>
+            <input type="text" id="b2b-shop-name" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا">
+          </div>
+          <div>
+            <label class="field-label" for="b2b-owner-name">نام و نام خانوادگی مدیر / صاحب جواز *</label>
+            <input type="text" id="b2b-owner-name" required class="input-field" value="${escHtml(p.ownerName)}" placeholder="نام مالک مغازه">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-phone">شماره موبایل (واتساپ) *</label>
+            <input type="tel" id="b2b-phone" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
+          </div>
+          <div>
+            <label class="field-label" for="b2b-landline">تلفن ثابت مغازه *</label>
+            <input type="tel" id="b2b-landline" required class="input-field tnum" value="${escHtml(p.landline)}" placeholder="0215561xxxx">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-province">استان *</label>
+            <select id="b2b-province" class="select-field">
+              ${['تهران', 'اصفهان', 'خراسان رضوی', 'فارس', 'آذربایجان شرقی', 'البرز', 'خوزستان', 'مازندران', 'سایر استان‌ها'].map(prov => `<option value="${prov}" ${p.province === prov ? 'selected' : ''}>${prov}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b2b-city">شهر *</label>
+            <input type="text" id="b2b-city" required class="input-field" value="${escHtml(p.city)}" placeholder="مثلاً تهران / شیراز / تبریز">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-activity">نوع فعالیت صنفی *</label>
+            <select id="b2b-activity" class="select-field">
+              ${['طلافروشی ویترین‌دار', 'آنلاین‌شاپ دارای مجوز', 'بنکدار و پخش‌کننده', 'کارگاه طلاسازی'].map(act => `<option value="${act}" ${p.activityType === act ? 'selected' : ''}>${act}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b2b-license">شماره پروانه کسب / شناسه صنفی *</label>
+            <input type="text" id="b2b-license" required class="input-field tnum" value="${escHtml(p.licenseNo)}" placeholder="مثلاً ۰۴۱۸۹۲۰۰">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="b2b-postal">کد پستی ۱۰ رقمی (اختیاری)</label>
+            <input type="text" id="b2b-postal" class="input-field tnum" value="${escHtml(p.postalCode)}" placeholder="کد پستی مغازه">
+          </div>
+          <div>
+            <label class="field-label" for="b2b-address">نشانی دقیق واحد صنفی *</label>
+            <input type="text" id="b2b-address" required class="input-field" value="${escHtml(p.address)}" placeholder="راسته بازار، پاساژ، پلاک...">
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">تصویر پروانه کسب یا کارت ویزیت واحد صنفی</span>
+          <label class="b2b-upload-dropzone" for="b2b-doc-file">
+            <span style="font-size:12px; color:var(--text-secondary);">انتخاب تصویر جواز کسب یا کارت ویزیت (JPG / PNG / PDF)</span>
+            <span class="btn btn-outline btn-sm">انتخاب فایل</span>
+            <input type="file" id="b2b-doc-file" accept="image/*,.pdf" style="display:none;" onchange="handleDocFileChange(this)">
+          </label>
+          <div id="b2b-doc-preview-box"></div>
+        </div>
+
+        <label style="display:flex; align-items:flex-start; gap:8px; font-size:11.5px; color:var(--text-secondary); cursor:pointer;">
+          <input type="checkbox" id="b2b-guild-agree" required style="margin-top:3px;">
+          <span>تایید می‌کنم فعال رسمی صنف طلا و جواهر هستم و اطلاعات ثبت‌شده جهت راستی‌آزمایی مدیریت بنکداری دیلان صحیح است.</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">ثبت مشخصات و ارسال برای تایید مدیریت</button>
+      </form>
+    `}
+  `;
+  updateDocPreviewBox();
+}
+
+function submitB2BForm(e) {
+  e.preventDefault();
+  const appId = state.partner.applicationId || `DLN-B2B-${Date.now().toString().slice(-4)}`;
+  state.partner = {
+    status: 'pending',
+    applicationId: appId,
+    submittedAt: new Date().toLocaleDateString('fa-IR'),
+    shopName: document.getElementById('b2b-shop-name')?.value.trim() || '',
+    ownerName: document.getElementById('b2b-owner-name')?.value.trim() || '',
+    phone: document.getElementById('b2b-phone')?.value.trim() || '',
+    landline: document.getElementById('b2b-landline')?.value.trim() || '',
+    province: document.getElementById('b2b-province')?.value || 'تهران',
+    city: document.getElementById('b2b-city')?.value.trim() || '',
+    activityType: document.getElementById('b2b-activity')?.value || 'طلافروشی ویترین‌دار',
+    licenseNo: document.getElementById('b2b-license')?.value.trim() || '',
+    postalCode: document.getElementById('b2b-postal')?.value.trim() || '',
+    address: document.getElementById('b2b-address')?.value.trim() || '',
+    docName: state.draftDocName || 'ارسال از طریق واتساپ',
+    docPreviewData: state.draftDocPreviewData || ''
+  };
+  state.partnerModalTab = 'status';
+  savePersistedState();
+  refreshAllPartnerViews();
+  renderPartnerModalBody();
+  showToast(`پرونده «${state.partner.shopName}» ثبت شد و در انتظار تایید مدیریت است.`);
+}
+
+function editPendingRegistration() {
+  state.partnerModalTab = 'register-edit';
+  renderPartnerModalBody();
+}
+
+function submitActivationCode(e) {
+  e.preventDefault();
+  const codeRaw = normalizeAsciiDigits(document.getElementById('pending-activation-code')?.value || '').trim().toUpperCase();
+  if (!DILAN_ACTIVATION_CODES.includes(codeRaw)) {
+    showToast('کد فعال‌سازی نامعتبر است؛ لطفاً کد تاییدشده از مدیریت دیلان را وارد کنید.');
+    return;
+  }
+  state.partner.status = 'approved';
+  state.partnerModalTab = 'status';
+  savePersistedState();
+  refreshAllPartnerViews();
+  renderPartnerModalBody();
+  showToast(`حساب همکار «${state.partner.shopName}» تایید شد و قیمت‌ها باز شدند.`);
+}
+
+function submitPartnerLogin(e) {
+  e.preventDefault();
+  const shopName = document.getElementById('login-shop-name')?.value.trim() || 'همکار صنف';
+  const phone = document.getElementById('login-phone')?.value.trim() || '';
+  const codeRaw = normalizeAsciiDigits(document.getElementById('login-activation-code')?.value || '').trim().toUpperCase();
+  if (!DILAN_ACTIVATION_CODES.includes(codeRaw)) {
+    showToast('کد فعال‌سازی نامعتبر است؛ در صورت نداشتن کد ابتدا ثبت‌نام کنید.');
+    return;
+  }
+  state.partner = {
+    ...defaultPartnerState(),
+    ...state.partner,
+    status: 'approved',
+    applicationId: state.partner.applicationId || `DLN-B2B-${Date.now().toString().slice(-4)}`,
+    shopName,
+    phone
+  };
+  state.partnerModalTab = 'status';
+  savePersistedState();
+  refreshAllPartnerViews();
+  renderPartnerModalBody();
+  showToast(`خوش آمدید «${shopName}»؛ دسترسی همکار فعال شد.`);
+}
+
+function logoutPartnerAccount() {
+  state.partner = defaultPartnerState();
+  state.gold18kRate = null;
+  state.buy18kRate = null;
+  state.partnerModalTab = 'register';
+  savePersistedState();
+  refreshAllPartnerViews();
+  renderPartnerModalBody();
+  showToast('از حساب همکار خارج شدید؛ قیمت‌ها مجدداً قفل شدند.');
+}
+
+function sendPartnerRegistrationToWhatsApp() {
+  const p = state.partner;
+  const lines = [
+    `سلام مدیریت بنکداری گالری طلا دیلان`,
+    `درخواست ثبت‌نام و احراز هویت همکار صنف (${p.applicationId || 'جدید'}):`,
+    `• نام گالری / واحد صنفی: ${p.shopName}`,
+    `• نام مدیر / صاحب جواز: ${p.ownerName}`,
+    `• نوع فعالیت: ${p.activityType}`,
+    `• استان / شهر: ${p.province} - ${p.city}`,
+    `• تلفن ثابت مغازه: ${p.landline}`,
+    `• موبایل (واتساپ): ${p.phone}`,
+    `• شماره پروانه کسب: ${p.licenseNo}`,
+    p.postalCode ? `• کد پستی: ${p.postalCode}` : '',
+    `• نشانی: ${p.address}`,
+    `• تصویر مدرک: ${p.docName || 'همراه پیام ارسال می‌گردد'}`,
+    `لطفاً پس از بررسی، کد فعال‌سازی پنل همکاران را ارسال فرمایید.`
+  ].filter(Boolean);
+  window.open(`https://wa.me/${window.DILAN_BRAND.whatsappMain}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 }
 
 /* --- Circular Category Medallions (Links to Dedicated Category Page) --- */
@@ -219,7 +786,7 @@ function renderCategoryHero() {
     || window.DILAN_CATEGORIES?.[0];
   if (!cat) return;
 
-  document.title = `${cat.title} | گالری طلا دیلان`;
+  document.title = `${cat.title} | بنکداری گالری طلا دیلان`;
   const crumb = document.getElementById('cat-hero-crumb');
   const title = document.getElementById('cat-hero-title');
   const sub = document.getElementById('cat-hero-sub');
@@ -266,19 +833,6 @@ function toggleReadyOnly() {
   renderCatalog();
 }
 
-function toggleWishlist(productId) {
-  const idx = state.wishlist.indexOf(productId);
-  if (idx >= 0) {
-    state.wishlist.splice(idx, 1);
-    showToast('از لیست برگزیده‌ها حذف شد.');
-  } else {
-    state.wishlist.push(productId);
-    showToast('در لیست برگزیده‌ها ذخیره شد.');
-  }
-  savePersistedState();
-  renderCatalog();
-}
-
 function renderCatalog(animateSwitch = false) {
   const grid = document.getElementById('products-grid');
   const countLabel = document.getElementById('catalog-count-label');
@@ -319,7 +873,6 @@ function renderCatalog(animateSwitch = false) {
       countLabel.textContent = `${toFaDigits(list.length)} اثر`;
     }
   } else {
-    // Homepage showcase: purely curated flagship works (صرفاً آثار منتخب)
     list = window.DILAN_PRODUCTS.filter(p => p.featured);
     if (countLabel) {
       countLabel.textContent = `${toFaDigits(list.length)} اثر منتخب`;
@@ -329,8 +882,8 @@ function renderCatalog(animateSwitch = false) {
   if (list.length === 0) {
     grid.innerHTML = `
       <div style="grid-column:1/-1; text-align:center; padding:48px 20px; border:1px dashed var(--border-strong); border-radius:2px;">
-        <div style="font-size:14px;">اثری با این فیلتر یافت نشد.</div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="resetCatalogFilters()">نمایش همه آثار</button>
+        <div style="font-size:14px;">مدلی با این مشخصات یافت نشد.</div>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="resetCatalogFilters()">نمایش همه مدل‌ها</button>
       </div>
     `;
     return;
@@ -345,10 +898,29 @@ function renderCatalog(animateSwitch = false) {
     'طلای ناب ۲۴ عیار (۹۹۵)': '#E8CA8B'
   };
 
+  const approved = isPartnerApproved();
+  const isPending = state.partner.status === 'pending';
+
   grid.innerHTML = list.map(p => {
     const pricing = computeProductPrice(p);
-    const isWished = state.wishlist.includes(p.id);
     const priceLabel = pricing.synced ? formatToman(pricing.total) : 'در حال بروزرسانی';
+
+    const priceSlotHtml = approved
+      ? `<span class="price-main tnum">${priceLabel}</span>`
+      : isPending
+        ? `<button type="button" class="price-locked-pill is-pending" onclick="openPartnerPortal('status')">در انتظار تایید</button>`
+        : `<button type="button" class="price-locked-pill" onclick="openPartnerPortal('register')">
+             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+             <span>قیمت همکار (تاییدیه)</span>
+           </button>`;
+
+    const subSpecText = approved
+      ? `${formatGrams(p.weight)} · اجرت همکار ${toFaDigits(pricing.wagePct)}٪`
+      : `${formatGrams(p.weight)} · پک ${toFaDigits(p.wholesalePack)} عددی`;
+
+    const actionTrayBtn = approved
+      ? `<button type="button" class="hover-action-btn hover-add-btn" onclick="addToCart('${p.id}')">+ پک (${toFaDigits(p.wholesalePack)})</button>`
+      : `<button type="button" class="hover-action-btn hover-add-btn" onclick="openPartnerPortal('${isPending ? 'status' : 'register'}')">${isPending ? 'کد تایید' : 'ثبت‌نام همکار'}</button>`;
 
     return `
       <article class="product-card">
@@ -358,14 +930,9 @@ function renderCatalog(animateSwitch = false) {
              onmouseleave="const img=this.querySelector('img'); img.src=img.dataset.main;">
           <img src="${p.image}" data-main="${p.image}" data-alt="${p.altImage || p.image}" alt="${p.title}" loading="lazy">
 
-          <button type="button" class="wish-corner-btn ${isWished ? 'wish-active' : ''}"
-                  onclick="event.stopPropagation(); toggleWishlist('${p.id}')" title="علاقه‌مندی" aria-label="علاقه‌مندی">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          </button>
-
           <div class="product-hover-bar" onclick="event.stopPropagation()">
-            <button type="button" class="hover-action-btn" onclick="openQuickView('${p.id}')">بررسی ماکرو</button>
-            <button type="button" class="hover-action-btn hover-add-btn" onclick="addToCart('${p.id}')">+ استعلام</button>
+            <button type="button" class="hover-action-btn" onclick="openQuickView('${p.id}')">مشخصات فنی</button>
+            ${actionTrayBtn}
           </div>
         </div>
 
@@ -380,8 +947,8 @@ function renderCatalog(animateSwitch = false) {
           <h3 class="product-title" onclick="openQuickView('${p.id}')">${p.title}</h3>
 
           <div class="product-specs-row">
-            <span class="tnum" style="color:var(--text-muted);">${formatGrams(p.weight)} · اجرت ${toFaDigits(pricing.wagePct)}٪</span>
-            <span class="price-main tnum">${priceLabel}</span>
+            <span class="tnum" style="color:var(--text-muted);">${subSpecText}</span>
+            ${priceSlotHtml}
           </div>
         </div>
       </article>
@@ -406,7 +973,7 @@ function resetCatalogFilters() {
   setCategory('all');
 }
 
-/* --- Quick View Macro Modal (Pointer Hover + Mobile Tap Zoom) --- */
+/* --- Quick View Macro Modal (Pointer Hover + Mobile Tap Zoom + Gated Pricing) --- */
 function moveQuickViewZoom(img, event) {
   if (!window.matchMedia('(hover: hover)').matches || img.classList.contains('is-zoomed')) return;
   const rect = img.getBoundingClientRect();
@@ -449,9 +1016,42 @@ function openQuickView(productId) {
   const p = window.DILAN_PRODUCTS.find(item => item.id === productId);
   if (!p) return;
   const pricing = computeProductPrice(p);
+  const approved = isPartnerApproved();
+  const isPending = state.partner.status === 'pending';
   const zoomHintText = window.matchMedia('(hover: hover)').matches
     ? 'بزرگنمایی ماکرو با نشانگر یا کلیک'
     : 'لمس برای بزرگنمایی ماکرو';
+
+  const packMults = [p.wholesalePack, p.wholesalePack * 2, p.wholesalePack * 5];
+
+  const pricingBoxHtml = approved ? `
+    <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:14px;">
+      <div class="calc-line"><span>وزن هر عدد:</span><strong class="tnum">${formatGrams(p.weight)}</strong></div>
+      <div class="calc-line"><span>حداقل سفارش سری:</span><strong class="tnum">${toFaDigits(p.wholesalePack)} عدد (${formatGrams(p.weight * p.wholesalePack)})</strong></div>
+      <div class="calc-line"><span>اجرت همکار:</span><strong class="tnum" style="color:var(--gold-primary);">${toFaDigits(pricing.wagePct)}٪</strong></div>
+      <div class="calc-line"><span>ارزش پایه هر عدد:</span><strong class="tnum">${pricing.synced ? formatToman(pricing.rawGold) : 'در حال بروزرسانی'}</strong></div>
+      <div class="calc-line" style="font-size:13.5px; padding-top:8px;">
+        <strong>برآورد هر عدد با اجرت همکار:</strong>
+        <strong class="tnum" style="color:var(--gold-primary);">${pricing.synced ? formatToman(pricing.total) : 'در حال بروزرسانی'}</strong>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="addFromQuickView('${p.id}')">
+      افزودن به حواله سفارش عمده
+    </button>
+  ` : `
+    <div style="background:var(--gold-soft); border:1px solid var(--border-gold); border-radius:2px; padding:16px; display:grid; gap:10px;">
+      <div class="calc-line" style="border-bottom-color:var(--border-gold);"><span>وزن استاندارد هر قطعه:</span><strong class="tnum">${formatGrams(p.weight)}</strong></div>
+      <div class="calc-line" style="border-bottom-color:var(--border-gold);"><span>حداقل تیراژ پک همکار:</span><strong class="tnum">${toFaDigits(p.wholesalePack)} عدد</strong></div>
+      <div style="font-size:12px; color:var(--text-primary); line-height:1.8;">
+        ${isPending
+          ? 'پرونده شما در حال بررسی توسط مدیریت است. بلافاصله پس از تایید و ثبت کد فعال‌سازی، درصد اجرت همکار و قیمت روز نمایش داده می‌شود.'
+          : 'درصد اجرت همکار، فرمول تسویه آبشده و امکان ثبت حواله عمده صرفاً برای طلافروشان ثبت‌نام‌شده و تاییدشده قابل مشاهده است.'}
+      </div>
+      <button type="button" class="btn btn-primary" onclick="closeModal('quickview-modal'); openPartnerPortal('${isPending ? 'status' : 'register'}');">
+        ${isPending ? 'پیگیری پرونده و وارد کردن کد تایید' : 'ثبت‌نام واحد صنفی برای مشاهده قیمت'}
+      </button>
+    </div>
+  `;
 
   const html = `
     <div class="studio-split">
@@ -470,7 +1070,7 @@ function openQuickView(productId) {
           <span class="editorial-kicker">${p.categoryFa} • کد ${p.id}</span>
           <span class="tnum" style="font-size:12px; color:var(--text-muted);">عیار ${toFaDigits(p.carat)}</span>
         </div>
-        <h3 class="font-editorial" style="margin:0; font-size:22px; font-weight:500;">${p.title}</h3>
+        <h3 class="font-editorial" style="margin:0; font-size:21px; font-weight:500;">${p.title}</h3>
         <p style="margin:0; font-size:13px; font-weight:300; color:var(--text-secondary); line-height:1.85;">${p.description}</p>
 
         <div class="form-grid-2">
@@ -482,29 +1082,22 @@ function openQuickView(productId) {
           </div>
           <div>
             <div class="field-label">
-              <span>سایز / طول</span>
-              ${p.category === 'ring' ? '<button type="button" onclick="closeModal(\'quickview-modal\'); openModal(\'sizer-modal\')" style="background:none;border:0;color:var(--gold-primary);font-size:11px;cursor:pointer;padding:0;">راهنمای سایز</button>' : ''}
+              <span>${approved ? 'تعداد سری حواله' : 'سایزبندی جورسایز'}</span>
+              ${p.category === 'ring' ? '<button type="button" onclick="closeModal(\'quickview-modal\'); openModal(\'sizer-modal\')" style="background:none;border:0;color:var(--gold-primary);font-size:11px;cursor:pointer;padding:0;">جدول سایز</button>' : ''}
             </div>
-            <select id="qv-size" class="select-field">
-              ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
-            </select>
+            ${approved ? `
+              <select id="qv-qty" class="select-field tnum">
+                ${packMults.map(q => `<option value="${q}">${toFaDigits(q)} عدد (وزن ${formatGrams(p.weight * q)})</option>`).join('')}
+              </select>
+            ` : `
+              <select id="qv-size" class="select-field">
+                ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+              </select>
+            `}
           </div>
         </div>
 
-        <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:14px;">
-          <div class="calc-line"><span>وزن خالص طلا:</span><strong class="tnum">${formatGrams(p.weight)}</strong></div>
-          <div class="calc-line"><span>ارزش طلای خام:</span><strong class="tnum">${pricing.synced ? formatToman(pricing.rawGold) : 'در حال بروزرسانی'}</strong></div>
-          <div class="calc-line"><span>اجرت کارگاهی:</span><strong class="tnum">${toFaDigits(pricing.wagePct)}٪</strong></div>
-          <div class="calc-line"><span>مالیات و سود اضافه:</span><strong style="color:var(--emerald);">۰ تومان (حذف‌شده)</strong></div>
-          <div class="calc-line" style="font-size:14px; padding-top:8px;">
-            <strong>قیمت نهایی:</strong>
-            <strong class="tnum" style="color:var(--gold-primary);">${pricing.synced ? formatToman(pricing.total) : 'در حال بروزرسانی'}</strong>
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-primary" onclick="addFromQuickView('${p.id}')">
-          افزودن به لیست استعلام / پیش‌فاکتور
-        </button>
+        ${pricingBoxHtml}
       </div>
     </div>
   `;
@@ -513,9 +1106,14 @@ function openQuickView(productId) {
 }
 
 function addFromQuickView(productId) {
+  if (!isPartnerApproved()) {
+    closeModal('quickview-modal');
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
+  }
   const finish = document.getElementById('qv-finish')?.value;
-  const size = document.getElementById('qv-size')?.value;
-  addToCart(productId, { finish, size });
+  const qty = parseInt(document.getElementById('qv-qty')?.value || '0', 10);
+  addToCart(productId, { finish, qty: qty > 0 ? qty : undefined });
   closeModal('quickview-modal');
 }
 
@@ -529,33 +1127,44 @@ function switchStudioTab(tabName) {
   });
 }
 
-/* --- Laser Nameplate Studio --- */
+/* --- B2B Laser Batch Studio --- */
 function updateLaserStudio() {
-  const text = (document.getElementById('laser-text-input')?.value || '').trim() || 'دیلان';
-  const fontStyle = document.getElementById('laser-font-select')?.value || 'modern';
-  const motifKey = document.getElementById('laser-motif-select')?.value || 'olive';
-  const chain = document.getElementById('laser-chain-select')?.value || 'زنجیر ظریف ونیزی';
-  const weight = parseFloat(document.getElementById('laser-weight-range')?.value || '1.65');
-
   const nameRender = document.getElementById('laser-text-render');
   const motifRender = document.getElementById('laser-motif-render');
   const metaRender = document.getElementById('laser-meta-render');
   const weightReadout = document.getElementById('laser-weight-readout');
   const priceReadout = document.getElementById('laser-price-readout');
+  const priceCaption = document.getElementById('laser-price-caption');
+  const actionLabel = document.getElementById('laser-action-label');
   if (!nameRender || !motifRender || !metaRender || !weightReadout || !priceReadout) return;
+
+  const text = (document.getElementById('laser-text-input')?.value || '').trim() || 'دیلان';
+  const fontStyle = document.getElementById('laser-font-select')?.value || 'modern';
+  const motifKey = document.getElementById('laser-motif-select')?.value || 'olive';
+  const chain = document.getElementById('laser-chain-select')?.value || 'زنجیر ظریف ونیزی';
+  const qty = parseInt(document.getElementById('laser-qty-select')?.value || '10', 10);
+  const weight = parseFloat(document.getElementById('laser-weight-range')?.value || '1.65');
 
   nameRender.textContent = text;
   nameRender.className = `laser-name-preview style-${fontStyle}`;
   motifRender.innerHTML = LASER_MOTIF_SVGS[motifKey] || '';
   motifRender.style.display = motifKey === 'none' ? 'none' : 'inline-flex';
-  metaRender.textContent = `${chain} • عیار ۷۵۰ • آماده‌سازی در کارگاه: ۲۴ تا ۴۸ ساعت`;
+  metaRender.textContent = `سری ${toFaDigits(qty)} عددی • ${chain} • عیار ۷۵۰ کارگاه دیلان`;
 
-  const soot = Math.round(weight * 1000);
-  weightReadout.textContent = `${toFaDigits(weight.toFixed(2))} گرم (${toFaDigits(soot.toLocaleString('en-US'))} سوت)`;
+  const totalPackWeight = weight * qty;
+  weightReadout.textContent = `${toFaDigits(weight.toFixed(2))} گرم (مجموع سری: ${toFaDigits(totalPackWeight.toFixed(2))} گرم)`;
 
+  if (!isPartnerApproved()) {
+    if (priceCaption) priceCaption.textContent = 'وضعیت قیمت و اجرت همکار';
+    priceReadout.textContent = state.partner.status === 'pending' ? 'در انتظار تایید مدیریت' : 'ویژه همکاران تاییدشده';
+    if (actionLabel) actionLabel.textContent = 'ثبت‌نام برای سفارش سری';
+    return;
+  }
+
+  if (priceCaption) priceCaption.textContent = 'اجرت همکار سری: ۳.۵٪ • برآورد کل پک';
+  if (actionLabel) actionLabel.textContent = 'افزودن سری به حواله عمده';
   if (state.gold18kRate) {
-    const wagePct = state.mode === 'b2b' ? 3.5 : 5;
-    const total = weight * state.gold18kRate * (1 + wagePct / 100);
+    const total = totalPackWeight * state.gold18kRate * 1.035;
     priceReadout.textContent = formatToman(total);
   } else {
     priceReadout.textContent = 'در حال بروزرسانی';
@@ -563,89 +1172,88 @@ function updateLaserStudio() {
 }
 
 function addCustomLaserToCart() {
+  if (!isPartnerApproved()) {
+    showToast('سفارش تیراژ لیزری پس از ثبت‌نام و تایید واحد صنفی فعال می‌شود.');
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
+  }
   const text = (document.getElementById('laser-text-input')?.value || '').trim() || 'دیلان';
   const chain = document.getElementById('laser-chain-select')?.value || 'زنجیر ظریف ونیزی';
+  const qty = parseInt(document.getElementById('laser-qty-select')?.value || '10', 10);
   const weight = parseFloat(document.getElementById('laser-weight-range')?.value || '1.65');
   addCustomItemToCart({
     id: `LASER-${Date.now().toString().slice(-4)}`,
-    title: `پلاک لیزری سفارشی «${text}» (${chain})`,
+    title: `سفارش سری لیزر «${text}» (${chain})`,
     category: 'laser',
-    categoryFa: 'سفارش لیزری',
+    categoryFa: 'سفارش تیراژ لیزری',
     weight,
     carat: 750,
     retailWage: 5,
     wholesaleWage: 3.5,
+    wholesalePack: qty,
     image: 'assets/images/cat-laser.jpg'
-  });
+  }, false, qty);
 }
 
-/* --- Transparency & Trade-In Calculator --- */
+/* --- B2B Melted Gold & Wage Settlement Calculator --- */
 function updateGoldCalculator() {
-  const mktWageLabel = document.getElementById('calc-market-wage-label');
-  if (!mktWageLabel) return;
+  const gateOverlay = document.getElementById('calc-gate-overlay');
+  const unlockedBody = document.getElementById('calc-unlocked-body');
+  if (!gateOverlay || !unlockedBody) return;
+
+  const approved = isPartnerApproved();
+  gateOverlay.hidden = approved;
+  unlockedBody.hidden = !approved;
+  if (!approved) return;
+
+  const partnerWageLabel = document.getElementById('calc-partner-wage-label');
+  if (!partnerWageLabel) return;
+
   const rateRaw = document.getElementById('calc-rate-input')?.value;
   const activeRate = rateRaw ? parseFloat(rateRaw) : state.gold18kRate;
   const weight = parseFloat(document.getElementById('calc-weight-input')?.value) || 0;
   const carat = parseFloat(document.getElementById('calc-carat-select')?.value) || 750;
-  const mktWagePct = parseFloat(document.getElementById('calc-market-wage')?.value) || 16;
+  const wagePct = parseFloat(document.getElementById('calc-partner-wage')?.value) || 3.7;
 
-  mktWageLabel.textContent = `${toFaDigits(mktWagePct)}٪`;
-  document.getElementById('calc-mkt-wage-pct').textContent = `${toFaDigits(mktWagePct)}٪`;
+  partnerWageLabel.textContent = `${toFaDigits(wagePct.toFixed(1))}٪`;
+  const wageInline = document.getElementById('calc-wage-pct-inline');
+  if (wageInline) wageInline.textContent = `${toFaDigits(wagePct.toFixed(1))}٪`;
+
+  const orderEquiv750 = weight * (carat / 750);
+  const wageInGrams = orderEquiv750 * (wagePct / 100);
+  const totalDebtGrams = orderEquiv750 + wageInGrams;
 
   const oldW = parseFloat(document.getElementById('tradein-weight')?.value) || 0;
   const oldC = parseFloat(document.getElementById('tradein-carat')?.value) || 750;
+  const paidEquiv750 = oldW * (oldC / 750);
+  const netBalanceGrams = totalDebtGrams - paidEquiv750;
 
-  if (!activeRate) {
-    document.getElementById('calc-dilan-raw').textContent = 'در حال بروزرسانی';
-    document.getElementById('calc-dilan-wage').textContent = '۵٪ کارگاهی';
-    document.getElementById('calc-dilan-total').textContent = 'در حال بروزرسانی';
-    document.getElementById('calc-mkt-raw').textContent = 'در حال بروزرسانی';
-    document.getElementById('calc-mkt-wage').textContent = `${toFaDigits(mktWagePct)}٪`;
-    document.getElementById('calc-mkt-profit').textContent = '۷٪ روی کل';
-    document.getElementById('calc-mkt-tax').textContent = '۱۰٪ اجرت و سود';
-    document.getElementById('calc-mkt-total').textContent = 'در حال بروزرسانی';
-    document.getElementById('calc-savings-val').textContent = 'حذف سود و مالیات + اجرت ۵٪';
-    document.getElementById('tradein-credit-val').textContent = oldW > 0 ? 'در حال بروزرسانی با مظنه خرید' : '۰ تومان';
-    document.getElementById('calc-payable-after-tradein').textContent = '';
-    return;
-  }
+  document.getElementById('tradein-credit-val').textContent = `${toFaDigits(paidEquiv750.toFixed(3))} گرم`;
+  document.getElementById('calc-dilan-order-gram').textContent = `${toFaDigits(orderEquiv750.toFixed(3))} گرم`;
+  document.getElementById('calc-dilan-wage-gram').textContent = `${toFaDigits(wageInGrams.toFixed(3))} گرم`;
+  document.getElementById('calc-dilan-total-gram').textContent = `${toFaDigits(totalDebtGrams.toFixed(3))} گرم`;
+  document.getElementById('calc-dilan-paid-gram').textContent = `${toFaDigits(paidEquiv750.toFixed(3))} گرم`;
 
-  const raw = weight * activeRate * (carat / 750);
-  const dilanWage = raw * 0.05;
-  const dilanTotal = raw + dilanWage;
-  const mktWage = raw * (mktWagePct / 100);
-  const mktProfit = (raw + mktWage) * 0.07;
-  const mktTax = (mktWage + mktProfit) * 0.10;
-  const mktTotal = raw + mktWage + mktProfit + mktTax;
-  const savings = Math.max(0, mktTotal - dilanTotal);
+  const balanceText = netBalanceGrams >= 0
+    ? `${toFaDigits(netBalanceGrams.toFixed(3))} گرم (مانده وزنی قابل تسویه)`
+    : `${toFaDigits(Math.abs(netBalanceGrams).toFixed(3))} گرم (بستانکار همکار)`;
+  document.getElementById('calc-savings-val').textContent = balanceText;
 
-  document.getElementById('calc-dilan-raw').textContent = formatToman(raw);
-  document.getElementById('calc-dilan-wage').textContent = formatToman(dilanWage);
-  document.getElementById('calc-dilan-total').textContent = formatToman(dilanTotal);
-  document.getElementById('calc-mkt-raw').textContent = formatToman(raw);
-  document.getElementById('calc-mkt-wage').textContent = formatToman(mktWage);
-  document.getElementById('calc-mkt-profit').textContent = formatToman(mktProfit);
-  document.getElementById('calc-mkt-tax').textContent = formatToman(mktTax);
-  document.getElementById('calc-mkt-total').textContent = formatToman(mktTotal);
-  document.getElementById('calc-savings-val').textContent = formatToman(savings);
-
-  const buyBase = state.buy18kRate || activeRate * 0.985;
-  const equiv750 = oldW * (oldC / 750);
-  const tradeinCredit = equiv750 * buyBase;
-  document.getElementById('tradein-credit-val').textContent = formatToman(tradeinCredit);
-
+  const totalTomanEl = document.getElementById('calc-dilan-total');
   const payableEl = document.getElementById('calc-payable-after-tradein');
-  if (oldW > 0) {
-    const diff = dilanTotal - tradeinCredit;
-    payableEl.textContent = diff >= 0
-      ? `مابه‌التفاوت نقدی پس از کسر طلای تعویضی: ${formatToman(diff)}`
-      : `بستانکاری شما از گالری دیلان: ${formatToman(Math.abs(diff))}`;
+  if (activeRate) {
+    const netToman = netBalanceGrams * activeRate;
+    totalTomanEl.textContent = formatToman(totalDebtGrams * activeRate);
+    payableEl.textContent = netBalanceGrams >= 0
+      ? `معادل نقدی باقیمانده جهت تسویه: ${formatToman(netToman)}`
+      : `اعتبار ریالی بستانکاری همکار: ${formatToman(Math.abs(netToman))}`;
   } else {
-    payableEl.textContent = '';
+    totalTomanEl.textContent = 'در حال بروزرسانی';
+    payableEl.textContent = 'نرخ ریالی با اتصال مظنه روز یا ورود نرخ همکار محاسبه می‌شود.';
   }
 }
 
-/* --- Curated Stack Builder --- */
+/* --- Vitrine Package Builder --- */
 function initStackBuilder() {
   const neckSel = document.getElementById('stack-necklace');
   const bracSel = document.getElementById('stack-bracelet');
@@ -675,33 +1283,49 @@ function updateStackBuilder() {
   const wrap = document.getElementById('stack-preview-items');
   if (!wrap) return;
 
+  const mult = parseInt(document.getElementById('stack-multiplier')?.value || '2', 10);
+  const approved = isPartnerApproved();
   let totalW = 0, totalP = 0;
-  const allSynced = Boolean(state.gold18kRate);
 
   wrap.innerHTML = items.map(p => {
     const pr = computeProductPrice(p);
-    totalW += p.weight;
-    if (pr.synced) totalP += pr.total;
+    totalW += p.weight * mult;
+    if (pr.synced) totalP += pr.total * mult;
     return `
       <div style="background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:2px; padding:10px; text-align:center;">
         <img src="${p.image}" alt="${p.title}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:2px; margin-bottom:8px;">
         <div style="font-size:11px; font-weight:500; line-height:1.4;">${p.title}</div>
-        <div class="tnum" style="font-size:11px; color:var(--gold-primary); margin-top:4px;">${formatGrams(p.weight)}</div>
+        <div class="tnum" style="font-size:11px; color:var(--gold-primary); margin-top:4px;">${toFaDigits(mult)} × ${formatGrams(p.weight)}</div>
       </div>
     `;
   }).join('');
 
   document.getElementById('stack-total-weight').textContent = formatGrams(totalW);
-  document.getElementById('stack-total-price').textContent = allSynced ? formatToman(totalP) : 'در حال بروزرسانی';
+  const priceEl = document.getElementById('stack-total-price');
+  const actionLabel = document.getElementById('stack-action-label');
+
+  if (!approved) {
+    if (priceEl) priceEl.textContent = state.partner.status === 'pending' ? 'در انتظار تایید مدیریت' : 'ویژه همکاران تاییدشده';
+    if (actionLabel) actionLabel.textContent = 'ثبت‌نام برای سفارش پکیج ویترین';
+  } else {
+    if (priceEl) priceEl.textContent = state.gold18kRate ? formatToman(totalP) : 'در حال بروزرسانی';
+    if (actionLabel) actionLabel.textContent = 'افزودن کل پکیج به حواله عمده';
+  }
 }
 
 function addStackToCart() {
-  getSelectedStackProducts().forEach(p => addToCart(p.id, { silent: true }));
-  showToast('ست ۳ تکه با بسته‌بندی مخملی رایگان به لیست استعلام اضافه شد.');
+  if (!isPartnerApproved()) {
+    showToast('ثبت پکیج عمده ویترین پس از تایید همکار فعال می‌شود.');
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
+  }
+  const mult = parseInt(document.getElementById('stack-multiplier')?.value || '2', 10);
+  getSelectedStackProducts().forEach(p => addToCart(p.id, { silent: true, qty: mult }));
+  showToast('پکیج سه‌ردیفه ویترین به لیست حواله عمده اضافه شد.');
   toggleCartDrawer(true);
 }
 
-/* --- Ring Sizer --- */
+/* --- Ring Sizer Reference --- */
 function updateRingSizer(source) {
   const mmSlider = document.getElementById('sizer-mm-slider');
   const circInput = document.getElementById('sizer-circumference');
@@ -735,20 +1359,36 @@ function updateRingSizer(source) {
 function syncHeaderMarketUI() {
   const dot = document.getElementById('market-sync-dot');
   const tGram = document.getElementById('ticker-gram18');
+  const tHint = document.getElementById('ticker-rate-hint');
   const drawerStatus = document.getElementById('drawer-price-status');
 
+  if (!isPartnerApproved()) {
+    dot?.classList.remove('synced');
+    if (tGram) tGram.textContent = state.partner.status === 'pending' ? 'در انتظار تایید مدیریت' : 'نمایش پس از تایید';
+    if (tHint) tHint.textContent = '(ویژه همکاران)';
+    if (drawerStatus) drawerStatus.textContent = 'دسترسی قیمت: در انتظار تایید همکار';
+    return;
+  }
+
   if (state.gold18kRate) {
-    dot.classList.add('synced');
-    tGram.textContent = formatToman(state.gold18kRate);
-    drawerStatus.textContent = `نرخ مبنا فعال: ${formatToman(state.gold18kRate)}`;
+    dot?.classList.add('synced');
+    if (tGram) tGram.textContent = formatToman(state.gold18kRate);
+    if (tHint) tHint.textContent = '(تنظیم دستی همکار)';
+    if (drawerStatus) drawerStatus.textContent = `نرخ مبنا همکار: ${formatToman(state.gold18kRate)}`;
   } else {
-    dot.classList.remove('synced');
-    tGram.textContent = 'در حال بروزرسانی';
-    drawerStatus.textContent = 'نرخ‌گذاری: در حال بروزرسانی';
+    dot?.classList.remove('synced');
+    if (tGram) tGram.textContent = 'در حال بروزرسانی';
+    if (tHint) tHint.textContent = '(کلیک جهت ورود نرخ)';
+    if (drawerStatus) drawerStatus.textContent = 'مظنه همکار: در حال بروزرسانی';
   }
 }
 
 function applyMarketRates() {
+  if (!isPartnerApproved()) {
+    closeModal('rate-modal');
+    openPartnerPortal('register');
+    return;
+  }
   const g18 = parseFloat(document.getElementById('modal-rate-gram18').value);
   if (!g18 || g18 <= 0) {
     showToast('لطفاً نرخ ۱۸ عیار معتبر وارد کنید یا گزینه بازگشت را بزنید.');
@@ -768,7 +1408,7 @@ function applyMarketRates() {
   updateStackBuilder();
   renderCart();
   closeModal('rate-modal');
-  showToast('نرخ دستی اعمال شد و مبالغ ویترین محاسبه شدند.');
+  showToast('مظنه همکار اعمال شد و پیش‌محاسبه حواله فعال گردید.');
 }
 
 function resetMarketRates() {
@@ -789,19 +1429,24 @@ function resetMarketRates() {
   showToast('وضعیت نمایش قیمت به «در حال بروزرسانی» بازگشت.');
 }
 
-/* --- Cart & Inquiry List --- */
+/* --- Wholesale Order Drawer & Inquiry --- */
 function addToCart(productId, opts = {}) {
+  if (!isPartnerApproved()) {
+    showToast('ثبت حواله عمده پس از ثبت مشخصات گالری و تایید مدیریت فعال می‌شود.');
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
+  }
   const p = window.DILAN_PRODUCTS.find(item => item.id === productId);
   if (!p) return;
   addCustomItemToCart({
     ...p,
     selectedFinish: opts.finish || p.finishes[0],
     selectedSize: opts.size || p.sizes[0]
-  }, opts.silent);
+  }, opts.silent, opts.qty);
 }
 
-function addCustomItemToCart(item, silent = false) {
-  const qtyStep = state.mode === 'b2b' && item.wholesalePack ? item.wholesalePack : 1;
+function addCustomItemToCart(item, silent = false, customQty) {
+  const qtyStep = customQty || item.wholesalePack || 1;
   const existing = state.cart.find(c => c.id === item.id && c.selectedFinish === item.selectedFinish && c.selectedSize === item.selectedSize);
   if (existing) {
     existing.qty += qtyStep;
@@ -810,7 +1455,7 @@ function addCustomItemToCart(item, silent = false) {
   }
   savePersistedState();
   renderCart();
-  if (!silent) showToast(`«${item.title}» به لیست استعلام اضافه شد.`);
+  if (!silent) showToast(`${toFaDigits(qtyStep)} عدد از «${item.title}» به حواله عمده اضافه شد.`);
 }
 
 function changeCartQty(idx, delta) {
@@ -826,8 +1471,11 @@ function renderCart() {
   const headerCount = document.getElementById('header-cart-count');
   const drawerWeight = document.getElementById('drawer-total-weight');
   const drawerPrice = document.getElementById('drawer-total-price');
+  const drawerFloor = document.getElementById('drawer-mode-label');
 
+  const approved = isPartnerApproved();
   let totalWeight = 0, totalCount = 0, totalToman = 0;
+
   state.cart.forEach(item => {
     const pr = computeProductPrice(item);
     totalWeight += item.weight * item.qty;
@@ -836,12 +1484,48 @@ function renderCart() {
   });
 
   if (headerCount) headerCount.textContent = toFaDigits(totalCount);
-  if (drawerWeight) drawerWeight.textContent = formatGrams(totalWeight);
-  if (drawerPrice) drawerPrice.textContent = state.gold18kRate && state.cart.length > 0 ? formatToman(totalToman) : 'در حال بروزرسانی';
+  if (drawerWeight) drawerWeight.textContent = `${toFaDigits(totalWeight.toFixed(3))} گرم`;
+
+  if (drawerFloor) {
+    if (totalWeight === 0) {
+      drawerFloor.textContent = 'در انتظار انتخاب';
+      drawerFloor.style.color = 'var(--text-muted)';
+    } else if (totalWeight < window.DILAN_BRAND.minWholesaleGrams) {
+      const rem = window.DILAN_BRAND.minWholesaleGrams - totalWeight;
+      drawerFloor.textContent = `${toFaDigits(rem.toFixed(2))} گرم تا کف ۱۰ گرم`;
+      drawerFloor.style.color = 'var(--gold-primary)';
+    } else {
+      drawerFloor.textContent = 'حداقل بنکداری تایید شد ✓';
+      drawerFloor.style.color = 'var(--emerald)';
+    }
+  }
+
+  if (drawerPrice) {
+    if (!approved) {
+      drawerPrice.textContent = 'پس از تایید همکار';
+    } else {
+      drawerPrice.textContent = state.gold18kRate && state.cart.length > 0 ? formatToman(totalToman) : 'در حال بروزرسانی';
+    }
+  }
 
   if (!listEl) return;
+  if (!approved) {
+    listEl.innerHTML = `
+      <div style="text-align:center; padding:34px 16px; border:1px dashed var(--border-gold); background:var(--bg-surface); border-radius:2px; display:grid; gap:12px;">
+        <div style="font-size:13.5px; font-weight:500;">حواله عمده مختص همکاران تاییدشده</div>
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+          برای افزودن پک محصولات، مشاهده اجرت‌های عمده و صدور پیش‌فاکتور، ابتدا فرم ثبت‌نام واحد صنفی را تکمیل و تایید کنید.
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleCartDrawer(false); openPartnerPortal('${state.partner.status === 'pending' ? 'status' : 'register'}');">
+          ${state.partner.status === 'pending' ? 'پیگیری درخواست و ورود کد تایید' : 'ثبت‌نام واحد صنفی'}
+        </button>
+      </div>
+    `;
+    return;
+  }
+
   if (state.cart.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; padding:42px 16px; color:var(--text-muted); font-size:13px;">لیست استعلام شما خالی است.</div>`;
+    listEl.innerHTML = `<div style="text-align:center; padding:42px 16px; color:var(--text-muted); font-size:13px;">حواله سفارش عمده شما خالی است.</div>`;
     return;
   }
 
@@ -852,7 +1536,7 @@ function renderCart() {
         <img src="${item.image}" alt="${item.title}" style="width:52px; height:64px; border-radius:2px; object-fit:cover; flex-shrink:0;">
         <div style="flex:1; min-width:0;">
           <div style="font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
-          <div style="font-size:11px; color:var(--text-muted);" class="tnum">${formatGrams(item.weight)} · اجرت ${toFaDigits(pr.wagePct)}٪</div>
+          <div style="font-size:11px; color:var(--text-muted);" class="tnum">${formatGrams(item.weight)} × ${toFaDigits(item.qty)} · اجرت همکار ${toFaDigits(pr.wagePct)}٪</div>
           <div style="font-size:12px; font-weight:600; color:var(--gold-primary); margin-top:2px;" class="tnum">${pr.synced ? formatToman(pr.total * item.qty) : 'در حال بروزرسانی'}</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
@@ -866,22 +1550,27 @@ function renderCart() {
 }
 
 function toggleCartDrawer(open) {
-  document.getElementById('cart-drawer-backdrop').classList.toggle('open', open);
+  document.getElementById('cart-drawer-backdrop')?.classList.toggle('open', open);
 }
 
 function sendCartToWhatsApp() {
-  if (state.cart.length === 0) {
-    showToast('ابتدا حداقل یک محصول به لیست استعلام اضافه کنید.');
+  if (!isPartnerApproved()) {
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
     return;
   }
-  const name = document.getElementById('checkout-customer-name')?.value || 'مشتری گالری';
-  const phone = document.getElementById('checkout-customer-phone')?.value || 'ثبت نشده';
-  const gift = document.getElementById('gift-wrap-check')?.checked ? 'با بسته‌بندی هدیه مخملی' : 'بدون بسته‌بندی هدیه';
+  if (state.cart.length === 0) {
+    showToast('ابتدا حداقل یک سری محصول به حواله عمده اضافه کنید.');
+    return;
+  }
+  const shop = document.getElementById('checkout-customer-name')?.value || state.partner.shopName || 'همکار گالری';
+  const phone = document.getElementById('checkout-customer-phone')?.value || state.partner.phone || 'ثبت نشده';
+  const settlement = document.getElementById('settlement-method-select')?.value || 'طلای آبشده ۷۵۰ + اجرت همکار';
 
   const lines = [
-    `سلام گالری طلا دیلان`,
-    `درخواست استعلام نرخ لحظه‌ای و پیش‌فاکتور (${state.mode === 'b2b' ? 'بنکداری همکار' : 'خریدار تکی'}):`,
-    `نام: ${name} | تماس: ${phone}`,
+    `سلام بنکداری گالری طلا دیلان`,
+    `ثبت حواله سفارش عمده همکار (${state.partner.applicationId || 'تاییدشده'}):`,
+    `گالری: ${shop} | تماس: ${phone}`,
+    `نحوه تسویه: ${settlement}`,
     `---`
   ];
   let tw = 0, tp = 0;
@@ -889,20 +1578,25 @@ function sendCartToWhatsApp() {
     const pr = computeProductPrice(item);
     tw += item.weight * item.qty;
     if (pr.synced) tp += pr.total * item.qty;
-    const linePrice = pr.synced ? `${Math.round(pr.total * item.qty).toLocaleString()} تومان` : 'نرخ لحظه‌ای هنگام استعلام';
+    const linePrice = pr.synced ? `${Math.round(pr.total * item.qty).toLocaleString()} تومان` : `اجرت همکار ${pr.wagePct}% (نرخ در انتظار بروزرسانی)`;
     lines.push(`• ${item.title} (${item.qty} عدد | ${(item.weight * item.qty).toFixed(2)} گرم) — ${linePrice}`);
   });
-  lines.push(`---`, `وزن کل: ${tw.toFixed(3)} گرم`);
-  lines.push(`جمع کل: ${state.gold18kRate ? Math.round(tp).toLocaleString() + ' تومان' : 'در انتظار اعلام نرخ لحظه‌ای'}`);
-  lines.push(gift);
+  lines.push(`---`, `وزن کل حواله: ${tw.toFixed(3)} گرم`);
+  lines.push(`برآورد ریالی: ${state.gold18kRate ? Math.round(tp).toLocaleString() + ' تومان' : 'بر اساس مظنه لحظه‌ای هنگام تسویه'}`);
 
   window.open(`https://wa.me/${window.DILAN_BRAND.whatsappMain}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
 }
 
 function printProFormaInvoice() {
-  if (state.cart.length === 0) { showToast('لیست استعلام خالی است.'); return; }
-  const name = document.getElementById('checkout-customer-name')?.value || 'خریدار محترم';
-  const phone = document.getElementById('checkout-customer-phone')?.value || '—';
+  if (!isPartnerApproved()) {
+    openPartnerPortal(state.partner.status === 'pending' ? 'status' : 'register');
+    return;
+  }
+  if (state.cart.length === 0) { showToast('لیست حواله عمده خالی است.'); return; }
+  const shop = document.getElementById('checkout-customer-name')?.value || state.partner.shopName || 'واحد صنفی محترم';
+  const phone = document.getElementById('checkout-customer-phone')?.value || state.partner.phone || '—';
+  const settlement = document.getElementById('settlement-method-select')?.value || 'طلای آبشده ۷۵۰ + اجرت همکار';
+
   let tw = 0, tp = 0;
   const rows = state.cart.map((item, i) => {
     const pr = computeProductPrice(item);
@@ -911,7 +1605,7 @@ function printProFormaInvoice() {
     return `
       <tr style="border-bottom:1px solid var(--border-subtle);">
         <td style="padding:8px;" class="tnum">${toFaDigits(i + 1)}</td>
-        <td style="padding:8px;">${item.title}</td>
+        <td style="padding:8px;">${escHtml(item.title)}</td>
         <td style="padding:8px;" class="tnum">${toFaDigits(item.qty)}</td>
         <td style="padding:8px;" class="tnum">${formatGrams(item.weight * item.qty)}</td>
         <td style="padding:8px;" class="tnum">${toFaDigits(pr.wagePct)}٪</td>
@@ -922,46 +1616,48 @@ function printProFormaInvoice() {
 
   document.getElementById('invoice-preview-body').innerHTML = `
     <div style="border:1px solid var(--border-subtle); border-radius:2px; padding:16px; font-size:12px;">
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <div><strong>گالری طلا دیلان</strong> • ${window.DILAN_BRAND.address}</div>
-        <div class="tnum">نرخ مبنا: ${state.gold18kRate ? formatToman(state.gold18kRate) : 'در حال بروزرسانی'}</div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div><strong>بنکداری گالری طلا دیلان</strong> • ${window.DILAN_BRAND.address}</div>
+        <div class="tnum">مظنه مبنا: ${state.gold18kRate ? formatToman(state.gold18kRate) : 'در حال بروزرسانی'}</div>
       </div>
-      <div style="margin-bottom:12px; color:var(--text-secondary);">نام خریدار: <strong>${name}</strong> | تماس: <strong class="tnum">${phone}</strong></div>
+      <div style="margin-bottom:12px; color:var(--text-secondary);">
+        واحد صنفی همکار: <strong>${escHtml(shop)}</strong> | تماس: <strong class="tnum">${escHtml(phone)}</strong> | تسویه: <strong>${escHtml(settlement)}</strong>
+      </div>
       <table style="width:100%; border-collapse:collapse; text-align:right;">
         <thead>
           <tr style="background:var(--bg-surface);">
-            <th style="padding:8px;">ردیف</th><th style="padding:8px;">شرح</th><th style="padding:8px;">تعداد</th><th style="padding:8px;">وزن</th><th style="padding:8px;">اجرت</th><th style="padding:8px;">جمع</th>
+            <th style="padding:8px;">ردیف</th><th style="padding:8px;">شرح اثر</th><th style="padding:8px;">تعداد</th><th style="padding:8px;">جمع وزن</th><th style="padding:8px;">اجرت همکار</th><th style="padding:8px;">جمع</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
       <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:14px; font-weight:600;">
-        <span class="tnum">وزن کل: ${formatGrams(tw)}</span>
-        <span class="tnum" style="color:var(--gold-primary);">جمع کل: ${state.gold18kRate ? formatToman(tp) : 'در حال بروزرسانی'}</span>
+        <span class="tnum">وزن کل: ${toFaDigits(tw.toFixed(3))} گرم</span>
+        <span class="tnum" style="color:var(--gold-primary);">جمع ریالی: ${state.gold18kRate ? formatToman(tp) : 'در حال بروزرسانی'}</span>
       </div>
     </div>
   `;
   openModal('invoice-modal');
 }
 
-/* --- FAQ Accordion --- */
+/* --- B2B FAQ Accordion --- */
 function renderFAQ() {
   const faqs = [
     {
-      q: 'چگونه اجرت ساخت در گالری دیلان تنها ۵ درصد و بدون مالیات است؟',
-      a: 'تمام قطعات گالری دیلان در کارگاه اختصاصی ما تولید شده و بدون واسطه‌گری بنکدار و ویترین‌دارهای سطح شهر عرضه می‌شوند. هنگام استعلام نرخ، تنها قیمت خام طلای روز + ۵٪ اجرت کارگاهی محاسبه می‌گردد.'
+      q: 'چرا قیمت و درصد اجرت محصولات قبل از ثبت‌نام نمایش داده نمی‌شود؟',
+      a: 'با توجه به ضوابط بنکداری و حفظ حریم قیمتی همکاران طلافروش در سطح شهر، درصد اجرت همکاری، فرمول تسویه و مبالغ صرفاً پس از ثبت مشخصات گالری، ارسال جواز کسب یا کارت ویزیت و تایید مدیریت باز می‌شوند.'
     },
     {
-      q: 'چرا روی آثار عبارت «در حال بروزرسانی» نمایش داده می‌شود؟',
-      a: 'با توجه به نوسانات لحظه‌ای مظنه بازار تهران، تا زمان اتصال مستقیم وب‌سرویس نرخ روز، قیمت آثار در وضعیت «در حال بروزرسانی» نمایش داده می‌شود. از بالای صفحه نیز می‌توانید نرخ روز دلخواه را به‌صورت دستی وارد و آزمایش کنید.'
+      q: 'مراحل ثبت‌نام مغازه‌ها و تایید حساب چقدر زمان می‌برد؟',
+      a: 'پس از تکمیل فرم ثبت‌نام واحد صنفی و ارسال اطلاعات پرونده در پنل یا واتساپ مدیریت دیلان، همکاران ما اطلاعات را با اتحادیه تطبیق داده و معمولاً ظرف چند ساعت کد فعال‌سازی پنل همکاری را برایتان ارسال می‌کنند.'
     },
     {
-      q: 'آیا وزن سنگ و نگین در فاکتور از وزن طلا کسر می‌شود؟',
-      a: 'بله، تمامی نگین‌ها، سنگ‌های فیروزه یا برلیان پیش از وزن‌کشی نهایی از وزن خالص طلای ۱۸ عیار کسر شده و در فاکتور رسمی قید می‌شوند.'
+      q: 'حداقل وزن و روش تسویه حواله عمده چگونه است؟',
+      a: 'حداقل سفارش در بخش بنکداری از ۱۰ گرم طلای ۱۸ عیار به بالا (به‌صورت تک‌مدل پکی یا سبد ترکیبی ویترین) است. همکاران تاییدشده می‌توانند تسویه خود را با طلای آبشده ۷۵۰ آزمایشگاهی یا حواله نقدی بانکی انجام دهند.'
     },
     {
-      q: 'شرایط همکاری بنکداری و فروش عمده چیست؟',
-      a: 'همکاران صنف می‌توانند از بالای صفحه گزینه «بنکداری همکار» را انتخاب کرده و فرم احراز هویت صنفی را تکمیل کنند تا دسترسی به اجرت همکاری (۳.۵٪ تا ۳.۹٪) و تسویه وزن طلایی فعال شود.'
+      q: 'ارسال سفارشات عمده به شهرستان و ضمانت تعویض چطور انجام می‌شود؟',
+      a: 'سفارشات همکاران در تهران روزانه با پیک اختصاصی و به سایر شهرستان‌ها ظرف ۲۴ تا ۴۸ ساعت با بیمه کامل مرسوله و فاکتور رسمی ارسال می‌گردد. همچنین سری‌های کم‌گردش ویترین طبق ضوابط گالری تا ۳۰ روز قابل تعویض با مدل‌های جدیدتر هستند.'
     }
   ];
 
@@ -978,7 +1674,7 @@ function renderFAQ() {
   `).join('');
 }
 
-/* --- Modals & B2B --- */
+/* --- Modals --- */
 function openModal(id) { document.getElementById(id)?.classList.add('open'); }
 function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
 function closeVideoModal() {
@@ -986,17 +1682,8 @@ function closeVideoModal() {
   closeModal('video-modal');
 }
 
-function submitB2BForm(e) {
-  e.preventDefault();
-  const shop = document.getElementById('b2b-shop-name').value;
-  closeModal('b2b-modal');
-  setPurchaseMode('b2b');
-  showToast(`درخواست همکاری «${shop}» ثبت شد و حالت بنکداری فعال گردید.`);
-}
-
 /* --- Interactive Cursor Aura + Scroll Thread + Scroll Reveal --- */
 function initInteractiveMotion() {
-  // 1. Scroll progress thread
   const thread = document.getElementById('scroll-progress-thread');
   const updateProgress = () => {
     if (!thread) return;
@@ -1007,7 +1694,6 @@ function initInteractiveMotion() {
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
 
-  // 2. Smooth lerped Cursor Gold Halo on desktop
   const aura = document.getElementById('cursor-aura');
   if (aura && window.matchMedia('(hover: hover)').matches) {
     let targetX = -400, targetY = -400, curX = -400, curY = -400;
@@ -1115,7 +1801,7 @@ function showPwaInstallBanner(isIosMode) {
     if (sub) sub.textContent = 'در سافاری روی صفحه اصلی آیفون اضافه کنید';
     if (btn) btn.textContent = 'آموزش نصب';
   } else {
-    if (sub) sub.textContent = 'افزودن به صفحه اصلی گوشی بدون نیاز به مرورگر';
+    if (sub) sub.textContent = 'نصب روی گوشی برای دسترسی سریع به لیست همکاران';
     if (btn) btn.textContent = 'نصب';
   }
   banner.hidden = false;
@@ -1138,33 +1824,33 @@ function showPwaInstallGuide() {
   if (isInAppWebView()) {
     body.innerHTML = `
       <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
-        شما سایت را داخل مرورگر داخلی اپلیکیشن (اینستاگرام / تلگرام / واتساپ) باز کرده‌اید. برای نصب وب‌اپ:
+        شما سایت را داخل مرورگر داخلی اپلیکیشن باز کرده‌اید. برای نصب وب‌اپ بنکداری:
       </p>
       <ol class="pwa-guide-steps">
-        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه بالای صفحه را بزنید و گزینه <strong>Open in Chrome</strong> یا <strong>Open in Safari</strong> را انتخاب کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه بالای صفحه را بزنید و <strong>Open in Chrome</strong> یا <strong>Open in Safari</strong> را انتخاب کنید.</span></li>
         <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>پس از باز شدن در مرورگر اصلی، گزینه نصب یا افزودن به صفحه اصلی را بزنید.</span></li>
       </ol>
     `;
   } else if (isIosDevice()) {
     body.innerHTML = `
       <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
-        در گوشی‌های آیفون و آیپد (مرورگر <strong>Safari</strong>) با سه مرحله ساده وب‌اپ دیلان به صفحه اصلی اضافه می‌شود:
+        در آیفون و آیپد (<strong>Safari</strong>) با سه مرحله ساده وب‌اپ دیلان به صفحه اصلی اضافه می‌شود:
       </p>
       <ol class="pwa-guide-steps">
-        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>در نوار پایین مرورگر سافاری، دکمه اشتراک‌گذاری (<strong>Share</strong> با آیکون مربع و فلش رو به بالا) را لمس کنید.</span></li>
-        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>صفحه بازشده را به پایین بکشید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</span></li>
-        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>در بالا سمت راست دکمه <strong>Add</strong> را بزنید تا آیکون «طلای دیلان» روی گوشی ظاهر شود.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>دکمه اشتراک‌گذاری (<strong>Share</strong>) را در پایین صفحه لمس کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>دکمه <strong>Add</strong> را بزنید تا آیکون بنکداری دیلان اضافه شود.</span></li>
       </ol>
     `;
   } else {
     body.innerHTML = `
       <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.8;">
-        برای نصب وب‌اپ دیلان روی اندروید یا دسکتاپ در مرورگر <strong>Chrome / Edge</strong>:
+        برای نصب وب‌اپ بنکداری دیلان روی اندروید یا ویندوز در <strong>Chrome / Edge</strong>:
       </p>
       <ol class="pwa-guide-steps">
-        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه مرورگر (بالا سمت راست یا چپ) را باز کنید.</span></li>
-        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>گزینه <strong>Install app</strong> یا <strong>Add to Home screen</strong> (نصب برنامه / افزودن به صفحه اصلی) را بزنید.</span></li>
-        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>تأیید نصب (<strong>Install</strong>) را انتخاب کنید تا آیکون دیلان کنار سایر برنامه‌های شما قرار بگیرد.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۱</span><span>منوی سه نقطه مرورگر را باز کنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۲</span><span>گزینه <strong>Install app</strong> یا <strong>Add to Home screen</strong> را بزنید.</span></li>
+        <li class="pwa-guide-step"><span class="pwa-step-num">۳</span><span>تایید نصب را بزنید.</span></li>
       </ol>
     `;
   }
@@ -1173,7 +1859,7 @@ function showPwaInstallGuide() {
 
 async function triggerPwaInstall() {
   if (isPwaStandalone()) {
-    showToast('وب‌اپ گالری طلا دیلان هم‌اکنون در حالت نصب‌شده باز است.');
+    showToast('وب‌اپ بنکداری دیلان هم‌اکنون در حالت نصب‌شده باز است.');
     return;
   }
   if (deferredInstallPrompt) {
@@ -1183,7 +1869,7 @@ async function triggerPwaInstall() {
       if (choice && choice.outcome === 'accepted') {
         hidePwaInstallBanner();
         setPwaInstallTriggersVisible(false);
-        showToast('در حال نصب وب‌اپ گالری طلا دیلان...');
+        showToast('در حال نصب وب‌اپ بنکداری دیلان...');
       }
       deferredInstallPrompt = null;
       return;
@@ -1231,14 +1917,13 @@ function initPWA() {
     deferredInstallPrompt = null;
     hidePwaInstallBanner();
     setPwaInstallTriggersVisible(false);
-    showToast('وب‌اپ گالری طلا دیلان با موفقیت روی دستگاه نصب شد.');
+    showToast('وب‌اپ بنکداری دیلان با موفقیت روی دستگاه نصب شد.');
   });
 
   if (isIosDevice() && !isInAppWebView()) {
     setPwaInstallTriggersVisible(true);
     showPwaInstallBanner(true);
   } else if (isMobileViewport()) {
-    // Keep drawer/footer install guide reachable on mobile browsers without native prompt
     setPwaInstallTriggersVisible(true);
   }
 }
@@ -1269,6 +1954,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (params.get('modal') === 'sizer') {
       openModal('sizer-modal');
+    } else if (params.get('modal') === 'register') {
+      openPartnerPortal('register');
     }
   }
 
@@ -1279,18 +1966,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cRate) cRate.value = state.gold18kRate;
   }
 
-  setPurchaseMode(state.mode, true);
-  syncHeaderMarketUI();
   renderCategories();
   renderCategoryHero();
   renderCatalogTabs();
-  renderCatalog();
-  updateLaserStudio();
-  updateGoldCalculator();
   initStackBuilder();
   updateRingSizer('mm');
   renderFAQ();
-  renderCart();
+  refreshAllPartnerViews();
   initScrollReveal();
   initInteractiveMotion();
   initPWA();

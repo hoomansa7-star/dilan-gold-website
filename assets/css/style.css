@@ -1864,9 +1864,13 @@ input[type="range"] { width: 100%; accent-color: var(--gold-primary); cursor: po
 
 @media (max-width: 767px) {
   .hide-mobile { display: none !important; }
-  .header-inner { gap: 8px; height: 66px; }
-  .brand-logo-wrap { width: 40px; height: 40px; }
-  .brand-title { font-size: 14.5px; }
+  .header-inner { gap: 6px; height: 62px; }
+  .header-actions { gap: 4px; flex-shrink: 0; }
+  .ghost-icon-btn { height: 32px; padding-inline: 7px; font-size: 11px; gap: 4px; }
+  .cart-trigger { padding-inline: 8px; }
+  .brand-lockup { gap: 8px; min-width: 0; }
+  .brand-logo-wrap { width: 34px; height: 34px; }
+  .brand-title { font-size: 13px; white-space: nowrap; }
   .section-pad { padding-block: var(--space-12); }
   .hero-section { padding-block: var(--space-6) var(--space-12); }
   .hero-copy { gap: var(--space-4); }
@@ -2039,5 +2043,274 @@ input[type="range"] { width: 100%; accent-color: var(--gold-primary); cursor: po
   .pwa-install-banner,
   .pwa-install-trigger {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   12. B2B WHOLESALE PORTAL, PARTNER GATING & ONBOARDING
+   ========================================================================== */
+.partner-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.partner-status-pill.status-pending {
+  border-color: var(--border-gold);
+  background: var(--gold-soft);
+  color: var(--gold-primary);
+}
+.partner-status-pill.status-approved {
+  border-color: rgba(15, 118, 110, 0.35);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.partner-header-cta.is-pending {
+  border-color: var(--border-gold);
+  background: var(--gold-soft);
+  color: var(--gold-primary);
+}
+.partner-header-cta.is-approved {
+  border-color: rgba(15, 118, 110, 0.45);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.price-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gold-primary);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-xs);
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.price-locked-pill:hover {
+  background: var(--gold-primary);
+  color: var(--gold-contrast);
+}
+.price-locked-pill.is-pending {
+  color: var(--text-secondary);
+  border-style: dashed;
+}
+
+.b2b-gate-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: var(--space-8);
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-soft);
+}
+.b2b-gate-banner.is-approved {
+  border-color: rgba(15, 118, 110, 0.35);
+  background: linear-gradient(120deg, var(--emerald-soft), var(--bg-elevated));
+}
+.b2b-gate-banner-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.b2b-gate-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.b2b-gate-banner.is-approved .b2b-gate-banner-icon {
+  background: var(--emerald-soft);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--emerald);
+}
+
+.b2b-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: var(--space-5);
+}
+@media (min-width: 640px) {
+  .b2b-steps-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .b2b-steps-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.b2b-step-card {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.b2b-step-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-3px);
+}
+.b2b-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.b2b-step-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.b2b-step-desc {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.b2b-gate-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: var(--space-10) var(--space-5);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-xs);
+}
+.b2b-gate-box[hidden],
+.studio-split[hidden] {
+  display: none !important;
+}
+.gate-lock-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-full);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.b2b-modal-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+}
+.b2b-modal-tab {
+  border: 0;
+  background: transparent;
+  padding: 8px 4px 10px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.b2b-modal-tab.active {
+  color: var(--text-primary);
+  font-weight: 600;
+  border-bottom-color: var(--gold-primary);
+}
+
+.b2b-upload-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+.b2b-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+}
+.b2b-upload-preview img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+}
+
+.b2b-status-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+}
+.b2b-status-card.is-approved {
+  border-color: rgba(15, 118, 110, 0.45);
+  background: linear-gradient(135deg, var(--emerald-soft), var(--bg-surface));
+}
+.b2b-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 8px 14px;
+  font-size: 12px;
+  padding: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+@media (min-width: 540px) {
+  .b2b-dossier-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 639px) {
+  .b2b-gate-banner {
+    padding: 12px 14px;
   }
 }

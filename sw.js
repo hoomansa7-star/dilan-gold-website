@@ -5,7 +5,7 @@
    - Stale-while-revalidate for CSS, JS & webmanifest
    ========================================================================== */
 
-const CACHE_NAME = 'dilan-gold-pwa-v1';
+const CACHE_NAME = 'dilan-gold-pwa-v2';
 
 const CORE_ASSETS = [
   './',
