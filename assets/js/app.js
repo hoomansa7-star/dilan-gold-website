@@ -1196,7 +1196,7 @@ function addCustomLaserToCart() {
     retailWage: 5,
     wholesaleWage: 3.5,
     wholesalePack: qty,
-    image: 'assets/images/cat-laser.jpg'
+    image: 'assets/images/products/dln-014.jpg'
   }, false, qty);
 }
 

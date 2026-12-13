@@ -839,9 +839,9 @@ html:not(.dark) .logo-dark-only { display: none; }
 
 @media (min-width: 1180px) {
   .cat-circles-rail {
-    justify-content: space-between;
+    justify-content: center;
     overflow-x: visible;
-    gap: 14px;
+    gap: clamp(28px, 4.2vw, 62px);
   }
 }
 
