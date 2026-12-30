@@ -37,7 +37,7 @@
 | `assets/css/fonts.css` | `@font-face` تمام فونت‌های محلی (`IBM Plex Sans Arabic`, `Jost`, `Vazirmatn`, `Amiri`, `Estedad`, `Cormorant Garamond`). |
 | `manifest.webmanifest` | فایل مانیفست استاندارد PWA (`display: standalone`, `dir: rtl`, `lang: fa`, آیکون‌های `any` و `maskable` و ۴ `shortcuts`). |
 | `DESIGN.md` | سند رسمی سیستم طراحی بنکداری دیلان (برگرفته از `awesome-design` با الگوی حاشیه‌های خطی YSL + Refined RTL و توکن‌های رنگ تاییدشده WCAG AA). |
-| `sw.js` | سرویس‌ورکر PWA (`CACHE_NAME = 'dilan-gold-pwa-v8'`): پیش‌کش پوسته اصلی، Network-First برای صفحات HTML (با پشتیبانی از cleanUrls مثل `/category` و `/category.html`)، اسکریپت‌ها، استایل‌ها و مانیفست (نسخه `?v=13`)، و Cache-First برای فونت/تصویر/آیکون (با رد کردن درخواست‌های ویدیو و `Range`). |
+| `sw.js` | سرویس‌ورکر PWA (`CACHE_NAME = 'dilan-gold-pwa-v9'`): پیش‌کش پوسته اصلی، Network-First برای صفحات HTML (با پشتیبانی از cleanUrls مثل `/category` و `/category.html`)، اسکریپت‌ها، استایل‌ها و مانیفست (نسخه `?v=14`)، و Cache-First برای فونت/تصویر/آیکون (با رد کردن درخواست‌های ویدیو و `Range`). |
 | `assets/icons/` | آیکون‌های تولیدشده از لوگوی طلایی دیلان: `icon-192.png`، `icon-512.png`، `icon-maskable-192.png`، `icon-maskable-512.png`، `apple-touch-icon.png` (`180×180`). |
 | `assets/images/` و `assets/video/` | ۲۰ تصویر محصولات/دسته‌ها/لوگوها + ۱ فایل SVG شمش + ویدیوی کارگاه `dilan-atelier.mp4`. |
 | `vercel.json` | پیکربندی Vercel: `cleanUrls: true`، `trailingSlash: false`، هدر عدم کش روی `/sw.js`، MIME و کش `/manifest.webmanifest`، کش طولانی فونت‌ها/تصاویر/آیکون‌ها و هدرهای امنیتی. |
@@ -105,6 +105,11 @@
 ### فاز ۱۳ — تغییر برند به «بنکداری دیلان» و انتقال دامنه به `dilanbonak.vercel.app`
 - یکپارچه‌سازی کامل نام برند به **«بنکداری دیلان»** در تایتل صفحات، هدر، فوتر، کپی‌رایت، مانیفست PWA، متون فاکتور/واتساپ و مستندات (`?v=13` و `dilan-gold-pwa-v8`).
 - تغییر نام پروژه در Vercel از `dilan-gold-website` به `dilanbonak`، فعال‌سازی دامنه عمومی `https://dilanbonak.vercel.app` و حذف کامل دامنه قبلی `dilan-gold-website.vercel.app` (پس از عدم‌پذیرش `_` توسط استاندارد DNS و Vercel در `dilan_bonak.vercel.app`).
+
+### فاز ۱۴ — حذف دون‌دونه‌های پس‌زمینه، رفع سرریز ریسپانسیو (`320px/1024px`) و پالایش مینیمال معماری (`v14` / `pwa-v9`)
+- حذف کامل ذرات/نقاط طلایی پس‌زمینه (`body::before` و `.gold-dust-layer`) و هاله دنبال‌کننده موس برای بوم پرسلین خالص (`#FDFCF9`) مطابق `anti-ai-design` و `YSL`.
+- تبدیل قاب هیرو از طاق تیره به قاب مستطیلی تیز معماری (`2px`) با نوار زیرنویس و کنترل اسلایدر زیر تصویر (بدون پوشاندن عکس طلا) و یکپارچه‌سازی متن بازگشایی هیرو جهت حذف متون پراکنده در بخش اول (`look.mjs` `scattered-copy = 0`).
+- رفع سرریز افقی `84px` هدر در عرض `320px` و `1024px` (`look.mjs` `overflow = 0`)، حذف تاخیر شفافیت `.reveal` برای دید کامل کل صفحه، افزودن شماره‌گذاری خطی `۰۱–۰۴` در دفتر مراحل عضویت، و ساده‌سازی خطی دکمه‌های «نرخ پس از تایید» در کارت‌های محصول.
 3. **اتصال Vercel و دسترسی عمومی:** پروژه روی Vercel (`dilanbonak`) از شاخه `main` گیت‌هاب خودکار روی `https://dilanbonak.vercel.app` دیپلوی می‌شود (آدرس قبلی `dilan-gold-website.vercel.app` حذف شده و خطای `404` برمی‌گرداند).
 4. **چیزهایی که هنوز متصل/فعال نشده‌اند (ادامه مسیر پیشنهادی):**
    - اتصال به **وب‌سرویس نرخ لحظه‌ای طلای ۱۸ عیار** (در حال حاضر قیمت‌ها عمداً `در حال بروزرسانی` هستند تا نرخ واقعی متصل شود یا کاربر نرخ دستی وارد کند).

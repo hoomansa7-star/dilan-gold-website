@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
-  <link rel="stylesheet" href="assets/css/style.css?v=13">
+  <link rel="stylesheet" href="assets/css/style.css?v=14">
   <script>
     (function () {
       try {
@@ -30,15 +30,6 @@
 <body data-page="home">
   <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
 
-  <!-- Cursor Warm Gold Halo + Subtle Gold Dust Motes -->
-  <div id="cursor-aura" class="cursor-aura" aria-hidden="true"></div>
-  <div class="gold-dust-layer" aria-hidden="true">
-    <span class="gold-mote m1"></span>
-    <span class="gold-mote m2"></span>
-    <span class="gold-mote m3"></span>
-    <span class="gold-mote m4"></span>
-  </div>
-
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <!-- 1. B2B PARTNER & GOLD BENCHMARK BAR -->
@@ -52,8 +43,8 @@
       </button>
 
       <div id="partner-bar-area" class="mode-inline-switch">
-        <span class="partner-status-pill status-guest">حساب مهمان • قیمت قفل</span>
-        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="partner-status-pill status-guest hide-mobile">حساب مهمان • قیمت قفل</span>
+        <span class="mode-divider hide-mobile" aria-hidden="true"></span>
         <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('register')">ثبت‌نام همکاران</button>
       </div>
     </div>
@@ -82,7 +73,7 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="ghost-icon-btn partner-header-cta" id="header-partner-btn" onclick="openPartnerPortal()">
+        <button type="button" class="ghost-icon-btn partner-header-cta hide-mobile" id="header-partner-btn" onclick="openPartnerPortal()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span id="header-partner-label">ثبت‌نام همکار</span>
         </button>
@@ -137,7 +128,7 @@
           </h1>
 
           <p class="hero-lead">
-            مشخصات مغازه و پروانه کسب را ثبت کنید تا پس از تایید، نرخ اجرت همکار، تیراژ پک‌ها و امکان ثبت حواله برایتان باز شود.
+            با ثبت مشخصات مغازه و پروانه کسب، به نرخ اجرت همکار، تیراژ پک‌های ویترینی و ثبت حواله بالای ۱۰ گرم از کارگاه دیلان در بازار بزرگ تهران (پاساژ دلگشا، پلاک ۸۴) دسترسی پیدا کنید.
           </p>
 
           <div class="hero-cta-row">
@@ -150,30 +141,21 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </a>
           </div>
-
-          <div class="hero-signature-line">
-            <span>حداقل حواله <strong class="tnum">۱۰ گرم</strong></span>
-            <span class="sig-dot" aria-hidden="true"></span>
-            <span>اجرت همکار: <strong id="hero-wage-stat" class="tnum">پس از تایید</strong></span>
-            <span class="sig-dot" aria-hidden="true"></span>
-            <span>بازار بزرگ تهران، پاساژ دلگشا، پلاک <strong class="tnum">۸۴</strong></span>
-          </div>
         </div>
 
         <div class="hero-exhibition">
           <div class="hero-stage">
             <img id="hero-main-img" src="assets/images/products/dln-v112.jpg" alt="گردنبند ون‌کلیف پنج گل پهن آینه‌ای کد V112 — بنکداری دیلان" width="800" height="720" fetchpriority="high" class="hero-img">
-            <div class="hero-overlay-gradient"></div>
-            <div class="hero-spotlight-bar">
-              <div class="hero-spotlight-copy">
-                <div id="hero-slide-kicker" style="font-size:11px; color:#F2D89B;">کارگاه دیلان • عیار ۷۵۰</div>
-                <div id="hero-slide-title" style="font-size:14px; font-weight:500;">گردنبند ون‌کلیف پنج گل پهن آینه‌ای — وزن استاندارد ۵.۱۳ گرم</div>
-              </div>
-              <div class="hero-slide-dots" role="tablist" aria-label="اسلایدر آثار منتخب">
-                <button type="button" class="slide-idx-btn active tnum" onclick="selectHeroSlide(0)" aria-label="نمایش اثر اول: گردنبند ون‌کلیف پنج گل">۱</button>
-                <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(1)" aria-label="نمایش اثر دوم: گردنبند سه‌لایه پروانه">۲</button>
-                <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(2)" aria-label="نمایش اثر سوم: گوشواره لیزری الماس تراش">۳</button>
-              </div>
+          </div>
+          <div class="hero-stage-caption">
+            <div class="hero-spotlight-copy">
+              <div id="hero-slide-kicker" style="font-size:11px; color:var(--gold-ink); font-weight:500;">کارگاه دیلان • عیار ۷۵۰</div>
+              <div id="hero-slide-title" style="font-size:13px; font-weight:500; color:var(--text-primary);">گردنبند ون‌کلیف پنج گل پهن آینه‌ای — وزن استاندارد ۵.۱۳ گرم</div>
+            </div>
+            <div class="hero-slide-dots" role="tablist" aria-label="اسلایدر آثار منتخب">
+              <button type="button" class="slide-idx-btn active tnum" onclick="selectHeroSlide(0)" aria-label="نمایش اثر اول: گردنبند ون‌کلیف پنج گل">۱</button>
+              <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(1)" aria-label="نمایش اثر دوم: طوق شلالی پرریشه">۲</button>
+              <button type="button" class="slide-idx-btn tnum" onclick="selectHeroSlide(2)" aria-label="نمایش اثر سوم: گوشواره لیزری الماس تراش">۳</button>
             </div>
           </div>
         </div>
@@ -247,25 +229,37 @@
 
         <div class="b2b-ledger">
           <div class="b2b-ledger-step">
-            <span class="b2b-ledger-kicker">گام اول</span>
+            <div class="b2b-ledger-head">
+              <span class="b2b-ledger-kicker">گام اول</span>
+              <span class="b2b-ledger-num tnum" aria-hidden="true">۰۱</span>
+            </div>
             <h3 class="b2b-ledger-title">ثبت مشخصات واحد صنفی</h3>
             <p class="b2b-ledger-desc">نام گالری، استان و شهر، نشانی مغازه، تلفن ثابت، همراه مالک و شماره پروانه کسب را وارد کنید.</p>
           </div>
 
           <div class="b2b-ledger-step">
-            <span class="b2b-ledger-kicker">گام دوم</span>
+            <div class="b2b-ledger-head">
+              <span class="b2b-ledger-kicker">گام دوم</span>
+              <span class="b2b-ledger-num tnum" aria-hidden="true">۰۲</span>
+            </div>
             <h3 class="b2b-ledger-title">ارسال تصویر جواز یا کارت ویزیت</h3>
             <p class="b2b-ledger-desc">تصویر جواز کسب معتبر یا کارت ویزیت رسمی را بارگذاری کرده و پرونده را برای دیلان ارسال کنید.</p>
           </div>
 
           <div class="b2b-ledger-step">
-            <span class="b2b-ledger-kicker">گام سوم</span>
+            <div class="b2b-ledger-head">
+              <span class="b2b-ledger-kicker">گام سوم</span>
+              <span class="b2b-ledger-num tnum" aria-hidden="true">۰۳</span>
+            </div>
             <h3 class="b2b-ledger-title">تایید و دریافت کد همکار</h3>
             <p class="b2b-ledger-desc">پس از تطبیق مدارک صنفی، حساب همکاری و کد فعال‌سازی اختصاصی برایتان صادر می‌شود.</p>
           </div>
 
           <div class="b2b-ledger-step">
-            <span class="b2b-ledger-kicker">گام چهارم</span>
+            <div class="b2b-ledger-head">
+              <span class="b2b-ledger-kicker">گام چهارم</span>
+              <span class="b2b-ledger-num tnum" aria-hidden="true">۰۴</span>
+            </div>
             <h3 class="b2b-ledger-title">مشاهده اجرت عمده و ثبت حواله</h3>
             <p class="b2b-ledger-desc">درصد اجرت همکار (۳.۵٪ تا ۳.۹٪)، حداقل تیراژ پک‌ها، تسویه آبشده و صدور پیش‌فاکتور فعال می‌شود.</p>
           </div>
@@ -933,7 +927,7 @@
     </div>
   </div>
 
-  <script src="assets/js/data.js?v=13"></script>
-  <script src="assets/js/app.js?v=13"></script>
+  <script src="assets/js/data.js?v=14"></script>
+  <script src="assets/js/app.js?v=14"></script>
 </body>
 </html>

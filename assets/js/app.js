@@ -243,20 +243,20 @@ function renderPartnerPortalUI() {
   if (barArea) {
     if (approved) {
       barArea.innerHTML = `
-        <span class="partner-status-pill status-approved">همکار تاییدشده: ${escHtml(p.shopName || 'واحد صنفی')}</span>
-        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="partner-status-pill status-approved hide-mobile">همکار تاییدشده: ${escHtml(p.shopName || 'واحد صنفی')}</span>
+        <span class="mode-divider hide-mobile" aria-hidden="true"></span>
         <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('status')">پنل همکار</button>
       `;
     } else if (isPending) {
       barArea.innerHTML = `
-        <span class="partner-status-pill status-pending">در انتظار تایید مدیریت (${escHtml(p.shopName || p.applicationId)})</span>
-        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="partner-status-pill status-pending hide-mobile">در انتظار تایید مدیریت (${escHtml(p.shopName || p.applicationId)})</span>
+        <span class="mode-divider hide-mobile" aria-hidden="true"></span>
         <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('status')">پیگیری / کد تایید</button>
       `;
     } else {
       barArea.innerHTML = `
-        <span class="partner-status-pill status-guest">حساب مهمان • قیمت قفل</span>
-        <span class="mode-divider" aria-hidden="true"></span>
+        <span class="partner-status-pill status-guest hide-mobile">حساب مهمان • قیمت قفل</span>
+        <span class="mode-divider hide-mobile" aria-hidden="true"></span>
         <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('register')">ثبت‌نام / ورود همکاران</button>
       `;
     }
@@ -366,8 +366,8 @@ function renderPartnerPortalUI() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <div>
-              <div style="font-size:13px; font-weight:600; color:var(--text-primary);">نمایش اجرت عمده و قیمت‌ها صرفاً پس از ثبت‌نام و تایید همکار</div>
-              <div style="font-size:11.5px; color:var(--text-secondary);">طلافروشان و گالری‌های محترم ابتدا مشخصات واحد صنفی و پروانه کسب خود را ثبت کنند.</div>
+              <div style="font-size:14px; font-weight:600; color:var(--text-primary);">نمایش اجرت عمده و قیمت‌ها صرفاً پس از ثبت‌نام و تایید همکار</div>
+              <div style="font-size:12px; color:var(--text-secondary);">طلافروشان و گالری‌های محترم ابتدا مشخصات واحد صنفی و پروانه کسب خود را ثبت کنند.</div>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -925,10 +925,7 @@ function renderCatalog(animateSwitch = false) {
       ? `<span class="price-main tnum">${priceLabel}</span>`
       : isPending
         ? `<button type="button" class="price-locked-pill is-pending" onclick="openPartnerPortal('status')">در انتظار تایید</button>`
-        : `<button type="button" class="price-locked-pill" onclick="openPartnerPortal('register')">
-             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-             <span>قیمت همکار</span>
-           </button>`;
+        : `<button type="button" class="price-locked-pill" onclick="openPartnerPortal('register')">نرخ پس از تایید</button>`;
 
     const weightText = hasWeight ? formatGrams(p.weight) : (p.weightLabel || 'وزن استعلامی');
     const subSpecText = approved && hasWeight
@@ -1809,7 +1806,7 @@ function toggleInlineAtelierVideo() {
   }
 }
 
-/* --- Interactive Cursor Aura + Scroll Thread + Scroll Reveal --- */
+/* --- Scroll Thread + Immediate Section Visibility --- */
 function initInteractiveMotion() {
   const thread = document.getElementById('scroll-progress-thread');
   const updateProgress = () => {
@@ -1820,64 +1817,10 @@ function initInteractiveMotion() {
   };
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
-
-  const aura = document.getElementById('cursor-aura');
-  if (aura && window.matchMedia('(hover: hover)').matches) {
-    let targetX = -400, targetY = -400, curX = -400, curY = -400;
-    let rafActive = false;
-
-    const tick = () => {
-      curX += (targetX - curX) * 0.14;
-      curY += (targetY - curY) * 0.14;
-      aura.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
-      if (Math.abs(targetX - curX) > 0.3 || Math.abs(targetY - curY) > 0.3) {
-        requestAnimationFrame(tick);
-      } else {
-        rafActive = false;
-      }
-    };
-
-    window.addEventListener('mousemove', (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      aura.style.opacity = '1';
-      if (!rafActive) {
-        rafActive = true;
-        requestAnimationFrame(tick);
-      }
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => { aura.style.opacity = '0'; });
-  }
-}
-
-function revealVisibleSections() {
-  const vh = window.innerHeight || 800;
-  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
-    if (el.getBoundingClientRect().top <= vh * 1.08) {
-      el.classList.add('visible');
-    }
-  });
 }
 
 function initScrollReveal() {
-  const targets = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    targets.forEach(t => t.classList.add('visible'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.01, rootMargin: '80px 0px 80px 0px' });
-  targets.forEach(t => io.observe(t));
-  window.addEventListener('scroll', revealVisibleSections, { passive: true });
-  window.addEventListener('hashchange', () => setTimeout(revealVisibleSections, 80));
-  revealVisibleSections();
+  document.querySelectorAll('.reveal').forEach(t => t.classList.add('visible'));
 }
 
 /* --- PWA Install & Service Worker --- */
