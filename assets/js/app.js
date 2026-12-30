@@ -746,7 +746,7 @@ function logoutPartnerAccount() {
 function sendPartnerRegistrationToWhatsApp() {
   const p = state.partner;
   const lines = [
-    `سلام مدیریت بنکداری گالری طلا دیلان`,
+    `سلام مدیریت بنکداری دیلان`,
     `درخواست ثبت‌نام و احراز هویت همکار صنف (${p.applicationId || 'جدید'}):`,
     `• نام گالری / واحد صنفی: ${p.shopName}`,
     `• نام مدیر / صاحب جواز: ${p.ownerName}`,
@@ -792,7 +792,7 @@ function renderCategoryHero() {
     || window.DILAN_CATEGORIES?.[0];
   if (!cat) return;
 
-  document.title = `${cat.title} | بنکداری گالری طلا دیلان`;
+  document.title = `${cat.title} | بنکداری دیلان`;
   const crumb = document.getElementById('cat-hero-crumb');
   const title = document.getElementById('cat-hero-title');
   const sub = document.getElementById('cat-hero-sub');
@@ -1618,7 +1618,7 @@ function sendCartToWhatsApp() {
   const settlement = document.getElementById('settlement-method-select')?.value || 'طلای آبشده ۷۵۰ + اجرت همکار';
 
   const lines = [
-    `سلام بنکداری گالری طلا دیلان`,
+    `سلام بنکداری دیلان`,
     `ثبت حواله سفارش عمده همکار (${state.partner.applicationId || 'تاییدشده'}):`,
     `گالری: ${shop} | تماس: ${phone}`,
     `نحوه تسویه: ${settlement}`,
@@ -1679,7 +1679,7 @@ function printProFormaInvoice() {
   document.getElementById('invoice-preview-body').innerHTML = `
     <div style="border:1px solid var(--border-subtle); border-radius:2px; padding:16px; font-size:12px;">
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <div><strong>بنکداری گالری طلا دیلان</strong> • ${window.DILAN_BRAND.address}</div>
+        <div><strong>بنکداری دیلان</strong> • ${window.DILAN_BRAND.address}</div>
         <div class="tnum">مظنه مبنا: ${state.gold18kRate ? formatToman(state.gold18kRate) : 'در حال بروزرسانی'}</div>
       </div>
       <div style="margin-bottom:12px; color:var(--text-secondary);">
