@@ -1,21 +1,20 @@
 /* ==========================================================================
    DILAN GOLD GALLERY — PROGRESSIVE WEB APP SERVICE WORKER
-   - Network-first for HTML navigations (always fresh, offline fallback)
-   - Cache-first for fonts & images (instant repeat loads on mobile)
-   - Stale-while-revalidate for CSS, JS & webmanifest
+   - Network-first for HTML navigations, CSS, JS & manifest (instant updates)
+   - Cache-first for immutable fonts, icons & product photos
    ========================================================================== */
 
-const CACHE_NAME = 'dilan-gold-pwa-v6';
+const CACHE_NAME = 'dilan-gold-pwa-v7';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './category.html',
   './manifest.webmanifest',
-  './assets/css/style.css',
+  './assets/css/style.css?v=12',
   './assets/css/fonts.css',
-  './assets/js/data.js',
-  './assets/js/app.js',
+  './assets/js/data.js?v=12',
+  './assets/js/app.js?v=12',
   './assets/images/dilan-logo-gold.png',
   './assets/images/dilan-logo-black.png',
   './assets/icons/icon-192.png',
@@ -103,20 +102,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for CSS, JS, and manifest
+  // Network-first for CSS, JS & webmanifest so new catalog/design deploys appear immediately
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
