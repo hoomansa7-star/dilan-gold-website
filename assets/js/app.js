@@ -42,6 +42,8 @@ const state = {
   draftDocPreviewData: ''
 };
 
+let lastFocusedTrigger = null;
+
 const LASER_MOTIF_SVGS = {
   olive: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19C9 15 14 10 19 5"/><path d="M10 14c-3.2 0-4.8-2.2-4.8-4.5 2.4 0 4.5 1.4 4.8 4.5Z"/><path d="M14.5 9.5c0-3.2 2.2-4.8 4.5-4.8 0 2.4-1.4 4.5-4.5 4.8Z"/><path d="M13 11c3.2 0 4.8 2.2 4.8 4.5-2.4 0-4.5-1.4-4.8-4.5Z"/></svg>',
   diamond: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/><line x1="2" y1="9" x2="22" y2="9"/><polyline points="12 21 8.5 9 12 3 15.5 9 12 21"/></svg>',
@@ -79,6 +81,7 @@ function formatToman(amount) {
 }
 
 function formatGrams(g) {
+  if (g === null || g === undefined || isNaN(Number(g)) || Number(g) <= 0) return 'وزن استعلامی';
   return toFaDigits(Number(g).toFixed(2)) + ' گرم';
 }
 
@@ -90,10 +93,14 @@ function computeProductPrice(product) {
   const approved = isPartnerApproved();
   const wagePct = Number(product.wholesaleWage ?? product.retailWage ?? 3.8);
   if (!approved) {
-    return { approved: false, synced: false, rawGold: null, wagePct: null, wageAmount: null, total: null };
+    return { approved: false, synced: false, weightPending: false, rawGold: null, wagePct: null, wageAmount: null, total: null };
+  }
+  const hasFixedWeight = Number(product.weight) > 0;
+  if (!hasFixedWeight) {
+    return { approved: true, synced: false, weightPending: true, rawGold: null, wagePct, wageAmount: null, total: null };
   }
   if (!state.gold18kRate) {
-    return { approved: true, synced: false, rawGold: null, wagePct, wageAmount: null, total: null };
+    return { approved: true, synced: false, weightPending: false, rawGold: null, wagePct, wageAmount: null, total: null };
   }
   const karatFactor = product.carat / 750;
   const rawGold = product.weight * state.gold18kRate * karatFactor;
@@ -101,6 +108,7 @@ function computeProductPrice(product) {
   return {
     approved: true,
     synced: true,
+    weightPending: false,
     rawGold,
     wagePct,
     wageAmount,
@@ -137,12 +145,10 @@ function toggleTheme() {
 
 function toggleMobileNav(forceState) {
   const el = document.getElementById('mobile-nav-drawer');
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
   if (!el) return;
-  if (typeof forceState === 'boolean') {
-    el.classList.toggle('open', forceState);
-  } else {
-    el.classList.toggle('open');
-  }
+  const open = typeof forceState === 'boolean' ? el.classList.toggle('open', forceState) : el.classList.toggle('open');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
 }
 
 /* --- Hero Spotlight Switcher --- */
@@ -492,7 +498,7 @@ function renderPartnerModalBody() {
       <div class="b2b-status-card">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
           <span class="partner-status-pill status-pending">⏳ در انتظار بررسی و تایید مدیر بنکداری</span>
-          <span class="tnum" style="font-size:12px; color:var(--gold-primary); font-weight:600;">کد پیگیری: ${escHtml(p.applicationId)}</span>
+          <span class="tnum" style="font-size:12px; color:var(--gold-ink); font-weight:600;">کد پیگیری: ${escHtml(p.applicationId)}</span>
         </div>
 
         <p style="margin:0; font-size:12.5px; color:var(--text-secondary); line-height:1.85;">
@@ -514,10 +520,10 @@ function renderPartnerModalBody() {
         </button>
 
         <form onsubmit="submitActivationCode(event)" style="display:grid; gap:10px; padding-top:12px; border-top:1px dashed var(--border-gold);">
-          <label class="field-label" for="pending-activation-code">کد فعال‌سازی دریافت‌شده از مدیریت را وارد کنید:</label>
+          <label class="field-label" for="pending-activation-code">کد فعال‌سازی دریافت‌شده از مدیریت:</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="pending-activation-code" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید مدیریت..." style="flex:1; min-width:180px;">
-            <button type="submit" class="btn btn-outline">تایید و نمایش قیمت‌ها</button>
+            <input type="text" id="pending-activation-code" name="activationCode" autocomplete="off" spellcheck="false" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید مدیریت…" style="flex:1; min-width:180px;">
+            <button type="submit" class="btn btn-outline">تایید و نمایش قیمت</button>
           </div>
         </form>
 
@@ -556,43 +562,43 @@ function renderPartnerModalBody() {
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="login-shop-name">نام گالری / واحد صنفی</label>
-            <input type="text" id="login-shop-name" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا">
+            <input type="text" id="login-shop-name" name="loginShopName" autocomplete="organization" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا…">
           </div>
           <div>
             <label class="field-label" for="login-phone">شماره همراه همکار</label>
-            <input type="tel" id="login-phone" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
+            <input type="tel" id="login-phone" name="loginPhone" autocomplete="tel" inputmode="tel" spellcheck="false" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
           </div>
         </div>
         <div>
           <label class="field-label" for="login-activation-code">کد فعال‌سازی دریافتی از مدیریت دیلان</label>
-          <input type="text" id="login-activation-code" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید همکار">
+          <input type="text" id="login-activation-code" name="loginCode" autocomplete="off" spellcheck="false" required class="input-field tnum ltr-num" dir="ltr" placeholder="کد تایید همکار…">
         </div>
-        <button type="submit" class="btn btn-primary">تایید حساب و بازگشایی قیمت‌ها</button>
+        <button type="submit" class="btn btn-primary">تایید و نمایش قیمت</button>
       </form>
     ` : `
-      <p style="font-size:12.5px; font-weight:300; color:var(--text-secondary); margin-top:0; line-height:1.85;">
-        جهت حفظ حریم قیمت‌های عمده در صنف طلا، ابتدا مشخصات مغازه و شماره پروانه کسب را ثبت کنید؛ پس از بررسی و تایید مدیریت، دسترسی به اجرت‌ها و ثبت حواله باز می‌شود.
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0; line-height:1.85;">
+        برای حفظ حریم قیمت‌های عمده در صنف طلا، ابتدا مشخصات مغازه و شماره پروانه کسب را ثبت کنید؛ پس از بررسی و تایید مدیریت، دسترسی به اجرت‌ها و ثبت حواله باز می‌شود.
       </p>
       <form onsubmit="submitB2BForm(event)" style="display:grid; gap:12px;">
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="b2b-shop-name">نام گالری / واحد صنفی *</label>
-            <input type="text" id="b2b-shop-name" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا">
+            <input type="text" id="b2b-shop-name" name="shopName" autocomplete="organization" required class="input-field" value="${escHtml(p.shopName)}" placeholder="مثلاً جواهری پارسا…">
           </div>
           <div>
             <label class="field-label" for="b2b-owner-name">نام و نام خانوادگی مدیر / صاحب جواز *</label>
-            <input type="text" id="b2b-owner-name" required class="input-field" value="${escHtml(p.ownerName)}" placeholder="نام مالک مغازه">
+            <input type="text" id="b2b-owner-name" name="ownerName" autocomplete="name" required class="input-field" value="${escHtml(p.ownerName)}" placeholder="نام مالک مغازه…">
           </div>
         </div>
 
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="b2b-phone">شماره موبایل (واتساپ) *</label>
-            <input type="tel" id="b2b-phone" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
+            <input type="tel" id="b2b-phone" name="mobilePhone" autocomplete="tel" inputmode="tel" spellcheck="false" required class="input-field tnum" value="${escHtml(p.phone)}" placeholder="0912xxxxxxx">
           </div>
           <div>
             <label class="field-label" for="b2b-landline">تلفن ثابت مغازه *</label>
-            <input type="tel" id="b2b-landline" required class="input-field tnum" value="${escHtml(p.landline)}" placeholder="0215561xxxx">
+            <input type="tel" id="b2b-landline" name="landline" autocomplete="tel-local" inputmode="tel" spellcheck="false" required class="input-field tnum" value="${escHtml(p.landline)}" placeholder="0215561xxxx">
           </div>
         </div>
 
@@ -605,7 +611,7 @@ function renderPartnerModalBody() {
           </div>
           <div>
             <label class="field-label" for="b2b-city">شهر *</label>
-            <input type="text" id="b2b-city" required class="input-field" value="${escHtml(p.city)}" placeholder="مثلاً تهران / شیراز / تبریز">
+            <input type="text" id="b2b-city" name="city" autocomplete="address-level2" required class="input-field" value="${escHtml(p.city)}" placeholder="مثلاً تهران، شیراز یا تبریز…">
           </div>
         </div>
 
@@ -618,18 +624,18 @@ function renderPartnerModalBody() {
           </div>
           <div>
             <label class="field-label" for="b2b-license">شماره پروانه کسب / شناسه صنفی *</label>
-            <input type="text" id="b2b-license" required class="input-field tnum" value="${escHtml(p.licenseNo)}" placeholder="مثلاً ۰۴۱۸۹۲۰۰">
+            <input type="text" id="b2b-license" name="licenseNo" autocomplete="off" inputmode="numeric" spellcheck="false" required class="input-field tnum" value="${escHtml(p.licenseNo)}" placeholder="مثلاً ۰۴۱۸۹۲۰۰">
           </div>
         </div>
 
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="b2b-postal">کد پستی ۱۰ رقمی (اختیاری)</label>
-            <input type="text" id="b2b-postal" class="input-field tnum" value="${escHtml(p.postalCode)}" placeholder="کد پستی مغازه">
+            <input type="text" id="b2b-postal" name="postalCode" autocomplete="postal-code" inputmode="numeric" spellcheck="false" class="input-field tnum" value="${escHtml(p.postalCode)}" placeholder="کد پستی مغازه…">
           </div>
           <div>
             <label class="field-label" for="b2b-address">نشانی دقیق واحد صنفی *</label>
-            <input type="text" id="b2b-address" required class="input-field" value="${escHtml(p.address)}" placeholder="راسته بازار، پاساژ، پلاک...">
+            <input type="text" id="b2b-address" name="streetAddress" autocomplete="street-address" required class="input-field" value="${escHtml(p.address)}" placeholder="راسته بازار، پاساژ، پلاک…">
           </div>
         </div>
 
@@ -769,7 +775,7 @@ function renderCategories() {
       <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="cat-circle-item">
         <div class="cat-circle-ring">
           <div class="cat-circle-photo">
-            <img src="${cat.image}" alt="${cat.title}" loading="lazy">
+            <img src="${cat.image}" alt="${cat.title}" width="100" height="100" decoding="async">
           </div>
           <span class="cat-circle-count tnum">${toFaDigits(count)}</span>
         </div>
@@ -858,9 +864,11 @@ function renderCatalog(animateSwitch = false) {
     list = window.DILAN_PRODUCTS.filter(p => {
       if (state.activeCategory !== 'all' && p.category !== state.activeCategory) return false;
       if (state.readyOnly && !p.readyToday) return false;
-      if (weightRange === 'light' && p.weight >= 2) return false;
-      if (weightRange === 'medium' && (p.weight < 2 || p.weight > 5)) return false;
-      if (weightRange === 'heavy' && p.weight <= 5) return false;
+      const w = Number(p.weight);
+      if (weightRange !== 'all' && !(w > 0)) return false;
+      if (weightRange === 'light' && w >= 2) return false;
+      if (weightRange === 'medium' && (w < 2 || w > 5)) return false;
+      if (weightRange === 'heavy' && w <= 5) return false;
       if (query) {
         const hay = `${p.title} ${p.id} ${p.categoryFa} ${p.craftType}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -869,8 +877,8 @@ function renderCatalog(animateSwitch = false) {
     });
 
     list = [...list].sort((a, b) => {
-      if (sortMode === 'weight-asc') return a.weight - b.weight;
-      if (sortMode === 'weight-desc') return b.weight - a.weight;
+      if (sortMode === 'weight-asc') return (Number(a.weight) > 0 ? a.weight : 9999) - (Number(b.weight) > 0 ? b.weight : 9999);
+      if (sortMode === 'weight-desc') return (Number(b.weight) || 0) - (Number(a.weight) || 0);
       return Number(b.bestseller) - Number(a.bestseller);
     });
 
@@ -906,36 +914,43 @@ function renderCatalog(animateSwitch = false) {
   const approved = isPartnerApproved();
   const isPending = state.partner.status === 'pending';
 
-  grid.innerHTML = list.map(p => {
+  grid.innerHTML = list.map((p, idx) => {
     const pricing = computeProductPrice(p);
-    const priceLabel = pricing.synced ? formatToman(pricing.total) : 'در حال بروزرسانی';
+    const hasWeight = Number(p.weight) > 0;
+    const priceLabel = pricing.synced
+      ? formatToman(pricing.total)
+      : (pricing.weightPending ? `اجرت ${toFaDigits(pricing.wagePct)}٪ · استعلام وزن` : 'در حال بروزرسانی');
 
     const priceSlotHtml = approved
       ? `<span class="price-main tnum">${priceLabel}</span>`
       : isPending
         ? `<button type="button" class="price-locked-pill is-pending" onclick="openPartnerPortal('status')">در انتظار تایید</button>`
         : `<button type="button" class="price-locked-pill" onclick="openPartnerPortal('register')">
-             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-             <span>قیمت همکار (تاییدیه)</span>
+             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+             <span>قیمت همکار</span>
            </button>`;
 
-    const subSpecText = approved
-      ? `${formatGrams(p.weight)} · اجرت همکار ${toFaDigits(pricing.wagePct)}٪`
-      : `${formatGrams(p.weight)} · پک ${toFaDigits(p.wholesalePack)} عددی`;
+    const weightText = hasWeight ? formatGrams(p.weight) : (p.weightLabel || 'وزن استعلامی');
+    const subSpecText = approved && hasWeight
+      ? `${weightText} · اجرت همکار ${toFaDigits(pricing.wagePct)}٪`
+      : `${weightText} · پک ${toFaDigits(p.wholesalePack)} عددی`;
 
     const actionTrayBtn = approved
       ? `<button type="button" class="hover-action-btn hover-add-btn" onclick="addToCart('${p.id}')">+ پک (${toFaDigits(p.wholesalePack)})</button>`
       : `<button type="button" class="hover-action-btn hover-add-btn" onclick="openPartnerPortal('${isPending ? 'status' : 'register'}')">${isPending ? 'کد تایید' : 'ثبت‌نام همکار'}</button>`;
 
+    const imgLoading = (!isCategoryPage() || idx < 8) ? 'eager' : 'lazy';
+
     return `
       <article class="product-card">
         <div class="product-media"
-             onclick="openQuickView('${p.id}')"
              onmouseenter="const img=this.querySelector('img'); if(img.dataset.alt) img.src=img.dataset.alt;"
              onmouseleave="const img=this.querySelector('img'); img.src=img.dataset.main;">
-          <img src="${p.image}" data-main="${p.image}" data-alt="${p.altImage || p.image}" alt="${p.title}" loading="lazy">
+          <button type="button" class="product-media-btn" onclick="openQuickView('${p.id}')" aria-label="مشاهده جزئیات ${escHtml(p.title)}">
+            <img src="${p.image}" data-main="${p.image}" data-alt="${p.altImage || p.image}" alt="${escHtml(p.title)}" width="400" height="500" loading="${imgLoading}" decoding="async">
+          </button>
 
-          <div class="product-hover-bar" onclick="event.stopPropagation()">
+          <div class="product-hover-bar">
             <button type="button" class="hover-action-btn" onclick="openQuickView('${p.id}')">مشخصات فنی</button>
             ${actionTrayBtn}
           </div>
@@ -943,16 +958,16 @@ function renderCatalog(animateSwitch = false) {
 
         <div class="product-info">
           <div class="product-info-top">
-            <span>${p.categoryFa} · <span class="tnum">${p.id}</span></span>
-            <div class="swatch-dots" title="رنگ طلا">
-              ${p.finishes.map((f, idx) => `<span class="swatch-dot ${idx === 0 ? 'selected' : ''}" style="background:${finishColorMap[f] || '#D4AF6A'};" title="${f}" onclick="selectCardSwatch(this)"></span>`).join('')}
+            <span>${p.categoryFa} · <span class="tnum" translate="no">${p.id}</span></span>
+            <div class="swatch-dots" aria-label="رنگ طلا">
+              ${p.finishes.map(f => `<span class="swatch-dot" style="background:${finishColorMap[f] || '#D4AF6A'};" title="${f}"></span>`).join('')}
             </div>
           </div>
 
-          <h3 class="product-title" onclick="openQuickView('${p.id}')">${p.title}</h3>
+          <h3 class="product-title"><button type="button" class="product-title-btn" onclick="openQuickView('${p.id}')">${escHtml(p.title)}</button></h3>
 
           <div class="product-specs-row">
-            <span class="tnum" style="color:var(--text-muted);">${subSpecText}</span>
+            <span class="tnum" style="color:var(--text-secondary);">${subSpecText}</span>
             ${priceSlotHtml}
           </div>
         </div>
@@ -1028,24 +1043,29 @@ function openQuickView(productId) {
     : 'لمس برای بزرگنمایی ماکرو';
 
   const packMults = [p.wholesalePack, p.wholesalePack * 2, p.wholesalePack * 5];
+  const hasWeight = Number(p.weight) > 0;
+  const unitWeightDisplay = hasWeight ? formatGrams(p.weight) : 'استعلام وزنی بر اساس سری انتخابی';
+  const minPackDisplay = hasWeight
+    ? `${toFaDigits(p.wholesalePack)} عدد (${formatGrams(p.weight * p.wholesalePack)})`
+    : `${toFaDigits(p.wholesalePack)} عدد`;
 
   const pricingBoxHtml = approved ? `
     <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:14px;">
-      <div class="calc-line"><span>وزن هر عدد:</span><strong class="tnum">${formatGrams(p.weight)}</strong></div>
-      <div class="calc-line"><span>حداقل سفارش سری:</span><strong class="tnum">${toFaDigits(p.wholesalePack)} عدد (${formatGrams(p.weight * p.wholesalePack)})</strong></div>
-      <div class="calc-line"><span>اجرت همکار:</span><strong class="tnum" style="color:var(--gold-primary);">${toFaDigits(pricing.wagePct)}٪</strong></div>
-      <div class="calc-line"><span>ارزش پایه هر عدد:</span><strong class="tnum">${pricing.synced ? formatToman(pricing.rawGold) : 'در حال بروزرسانی'}</strong></div>
+      <div class="calc-line"><span>وزن هر عدد:</span><strong class="tnum">${unitWeightDisplay}</strong></div>
+      <div class="calc-line"><span>حداقل سفارش سری:</span><strong class="tnum">${minPackDisplay}</strong></div>
+      <div class="calc-line"><span>اجرت همکار:</span><strong class="tnum" style="color:var(--gold-ink);">${toFaDigits(pricing.wagePct)}٪</strong></div>
+      <div class="calc-line"><span>ارزش پایه هر عدد:</span><strong class="tnum">${pricing.synced ? formatToman(pricing.rawGold) : (hasWeight ? 'در حال بروزرسانی' : 'وابسته به وزن نهایی')}</strong></div>
       <div class="calc-line" style="font-size:13.5px; padding-top:8px;">
         <strong>برآورد هر عدد با اجرت همکار:</strong>
-        <strong class="tnum" style="color:var(--gold-primary);">${pricing.synced ? formatToman(pricing.total) : 'در حال بروزرسانی'}</strong>
+        <strong class="tnum" style="color:var(--gold-ink);">${pricing.synced ? formatToman(pricing.total) : (hasWeight ? 'در حال بروزرسانی' : 'استعلام وزنی هنگام ثبت')}</strong>
       </div>
     </div>
     <button type="button" class="btn btn-primary" onclick="addFromQuickView('${p.id}')">
-      افزودن به حواله سفارش عمده
+      افزودن به حواله عمده
     </button>
   ` : `
     <div style="background:var(--gold-soft); border:1px solid var(--border-gold); border-radius:2px; padding:16px; display:grid; gap:10px;">
-      <div class="calc-line" style="border-bottom-color:var(--border-gold);"><span>وزن استاندارد هر قطعه:</span><strong class="tnum">${formatGrams(p.weight)}</strong></div>
+      <div class="calc-line" style="border-bottom-color:var(--border-gold);"><span>وزن استاندارد هر قطعه:</span><strong class="tnum">${unitWeightDisplay}</strong></div>
       <div class="calc-line" style="border-bottom-color:var(--border-gold);"><span>حداقل تیراژ پک همکار:</span><strong class="tnum">${toFaDigits(p.wholesalePack)} عدد</strong></div>
       <div style="font-size:12px; color:var(--text-primary); line-height:1.8;">
         ${isPending
@@ -1072,11 +1092,11 @@ function openQuickView(productId) {
 
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div style="display:flex; align-items:center; justify-content:space-between;">
-          <span class="editorial-kicker">${p.categoryFa} • کد ${p.id}</span>
-          <span class="tnum" style="font-size:12px; color:var(--text-muted);">عیار ${toFaDigits(p.carat)}</span>
+          <span class="meta-caption">${p.categoryFa} • کد <span translate="no">${p.id}</span></span>
+          <span class="tnum" style="font-size:12px; color:var(--text-secondary);">عیار ${toFaDigits(p.carat)}</span>
         </div>
-        <h3 class="font-editorial" style="margin:0; font-size:21px; font-weight:500;">${p.title}</h3>
-        <p style="margin:0; font-size:13px; font-weight:300; color:var(--text-secondary); line-height:1.85;">${p.description}</p>
+        <h3 class="font-editorial" style="margin:0; font-size:21px; font-weight:500;">${escHtml(p.title)}</h3>
+        <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.85;">${escHtml(p.description)}</p>
 
         <div class="form-grid-2">
           <div>
@@ -1087,12 +1107,12 @@ function openQuickView(productId) {
           </div>
           <div>
             <div class="field-label">
-              <span>${approved ? 'تعداد سری حواله' : 'سایزبندی جورسایز'}</span>
-              ${p.category === 'ring' ? '<button type="button" onclick="closeModal(\'quickview-modal\'); openModal(\'sizer-modal\')" style="background:none;border:0;color:var(--gold-primary);font-size:11px;cursor:pointer;padding:0;">جدول سایز</button>' : ''}
+              <label for="${approved ? 'qv-qty' : 'qv-size'}">${approved ? 'تعداد سری حواله' : 'سایزبندی جورسایز'}</label>
+              ${p.category === 'ring' ? '<button type="button" onclick="closeModal(\'quickview-modal\'); openModal(\'sizer-modal\')" style="background:none;border:0;color:var(--gold-ink);font-size:11px;cursor:pointer;padding:0;">جدول سایز</button>' : ''}
             </div>
             ${approved ? `
               <select id="qv-qty" class="select-field tnum">
-                ${packMults.map(q => `<option value="${q}">${toFaDigits(q)} عدد (وزن ${formatGrams(p.weight * q)})</option>`).join('')}
+                ${packMults.map(q => `<option value="${q}">${toFaDigits(q)} عدد (${hasWeight ? `وزن ${formatGrams(p.weight * q)}` : 'وزن استعلامی'})</option>`).join('')}
               </select>
             ` : `
               <select id="qv-size" class="select-field">
@@ -1265,9 +1285,9 @@ function initStackBuilder() {
   const ringSel = document.getElementById('stack-ring');
   if (!neckSel || !bracSel || !ringSel) return;
 
-  const necks = window.DILAN_PRODUCTS.filter(p => p.category === 'necklace' || p.category === 'laser');
-  const bracs = window.DILAN_PRODUCTS.filter(p => p.category === 'bracelet');
-  const rings = window.DILAN_PRODUCTS.filter(p => p.category === 'ring' || p.category === 'earring');
+  const necks = window.DILAN_PRODUCTS.filter(p => Number(p.weight) > 0 && (p.category === 'necklace' || p.category === 'laser'));
+  const bracs = window.DILAN_PRODUCTS.filter(p => Number(p.weight) > 0 && p.category === 'bracelet');
+  const rings = window.DILAN_PRODUCTS.filter(p => Number(p.weight) > 0 && (p.category === 'ring' || p.category === 'earring'));
 
   neckSel.innerHTML = necks.map(p => `<option value="${p.id}">${p.title} (${toFaDigits(p.weight)} گرم)</option>`).join('');
   bracSel.innerHTML = bracs.map(p => `<option value="${p.id}">${p.title} (${toFaDigits(p.weight)} گرم)</option>`).join('');
@@ -1298,9 +1318,9 @@ function updateStackBuilder() {
     if (pr.synced) totalP += pr.total * mult;
     return `
       <div style="background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:2px; padding:10px; text-align:center;">
-        <img src="${p.image}" alt="${p.title}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:2px; margin-bottom:8px;">
-        <div style="font-size:11px; font-weight:500; line-height:1.4;">${p.title}</div>
-        <div class="tnum" style="font-size:11px; color:var(--gold-primary); margin-top:4px;">${toFaDigits(mult)} × ${formatGrams(p.weight)}</div>
+        <img src="${p.image}" alt="${escHtml(p.title)}" width="240" height="300" loading="lazy" style="width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:2px; margin-bottom:8px;">
+        <div style="font-size:11px; font-weight:500; line-height:1.4;">${escHtml(p.title)}</div>
+        <div class="tnum" style="font-size:11px; color:var(--gold-ink); margin-top:4px;">${toFaDigits(mult)} × ${formatGrams(p.weight)}</div>
       </div>
     `;
   }).join('');
@@ -1479,26 +1499,37 @@ function renderCart() {
   const drawerFloor = document.getElementById('drawer-mode-label');
 
   const approved = isPartnerApproved();
-  let totalWeight = 0, totalCount = 0, totalToman = 0;
+  let totalWeight = 0, totalCount = 0, totalToman = 0, hasVariableWeight = false;
 
   state.cart.forEach(item => {
     const pr = computeProductPrice(item);
-    totalWeight += item.weight * item.qty;
     totalCount += item.qty;
+    if (Number(item.weight) > 0) {
+      totalWeight += item.weight * item.qty;
+    } else {
+      hasVariableWeight = true;
+    }
     if (pr.synced) totalToman += pr.total * item.qty;
   });
 
   if (headerCount) headerCount.textContent = toFaDigits(totalCount);
-  if (drawerWeight) drawerWeight.textContent = `${toFaDigits(totalWeight.toFixed(3))} گرم`;
+  if (drawerWeight) {
+    drawerWeight.textContent = hasVariableWeight && totalWeight === 0
+      ? 'وزن استعلامی'
+      : (hasVariableWeight ? `${toFaDigits(totalWeight.toFixed(3))} گرم + اقلام استعلامی` : `${toFaDigits(totalWeight.toFixed(3))} گرم`);
+  }
 
   if (drawerFloor) {
-    if (totalWeight === 0) {
+    if (state.cart.length === 0) {
       drawerFloor.textContent = 'در انتظار انتخاب';
       drawerFloor.style.color = 'var(--text-muted)';
+    } else if (hasVariableWeight && totalWeight === 0) {
+      drawerFloor.textContent = 'استعلام وزنی تاییدشده در واتساپ';
+      drawerFloor.style.color = 'var(--gold-ink)';
     } else if (totalWeight < window.DILAN_BRAND.minWholesaleGrams) {
       const rem = window.DILAN_BRAND.minWholesaleGrams - totalWeight;
       drawerFloor.textContent = `${toFaDigits(rem.toFixed(2))} گرم تا کف ۱۰ گرم`;
-      drawerFloor.style.color = 'var(--gold-primary)';
+      drawerFloor.style.color = 'var(--gold-ink)';
     } else {
       drawerFloor.textContent = 'حداقل بنکداری تایید شد ✓';
       drawerFloor.style.color = 'var(--emerald)';
@@ -1536,18 +1567,20 @@ function renderCart() {
 
   listEl.innerHTML = state.cart.map((item, idx) => {
     const pr = computeProductPrice(item);
+    const hasW = Number(item.weight) > 0;
+    const itemWeightStr = hasW ? formatGrams(item.weight) : 'وزن استعلامی';
     return `
-      <div style="display:flex; gap:12px; align-items:center; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:10px;">
-        <img src="${item.image}" alt="${item.title}" style="width:52px; height:64px; border-radius:2px; object-fit:cover; flex-shrink:0;">
+      <div style="display:flex; gap:10px; align-items:center; width:100%; min-width:0; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:2px; padding:10px;">
+        <img src="${item.image}" alt="${escHtml(item.title)}" width="52" height="64" style="width:52px; height:64px; border-radius:2px; object-fit:cover; flex-shrink:0;">
         <div style="flex:1; min-width:0;">
-          <div style="font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
-          <div style="font-size:11px; color:var(--text-muted);" class="tnum">${formatGrams(item.weight)} × ${toFaDigits(item.qty)} · اجرت همکار ${toFaDigits(pr.wagePct)}٪</div>
-          <div style="font-size:12px; font-weight:600; color:var(--gold-primary); margin-top:2px;" class="tnum">${pr.synced ? formatToman(pr.total * item.qty) : 'در حال بروزرسانی'}</div>
+          <div style="font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(item.title)}</div>
+          <div style="font-size:11px; color:var(--text-secondary);" class="tnum">${itemWeightStr} × ${toFaDigits(item.qty)} · اجرت ${toFaDigits(pr.wagePct)}٪</div>
+          <div style="font-size:12px; font-weight:600; color:var(--gold-ink); margin-top:2px;" class="tnum">${pr.synced ? formatToman(pr.total * item.qty) : (hasW ? 'در حال بروزرسانی' : 'نرخ پس از وزن‌کشی سری')}</div>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" class="ghost-icon-btn" style="height:26px; padding-inline:8px; border-color:var(--border-subtle);" onclick="changeCartQty(${idx}, -1)">-</button>
-          <span class="tnum" style="font-size:12px;">${toFaDigits(item.qty)}</span>
-          <button type="button" class="ghost-icon-btn" style="height:26px; padding-inline:8px; border-color:var(--border-subtle);" onclick="changeCartQty(${idx}, 1)">+</button>
+        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+          <button type="button" class="ghost-icon-btn" style="min-height:30px; height:30px; min-width:28px; padding-inline:7px; border-color:var(--border-strong);" onclick="changeCartQty(${idx}, -1)" aria-label="کاهش تعداد ${escHtml(item.title)}">-</button>
+          <span class="tnum" style="font-size:12px; min-width:16px; text-align:center;">${toFaDigits(item.qty)}</span>
+          <button type="button" class="ghost-icon-btn" style="min-height:30px; height:30px; min-width:28px; padding-inline:7px; border-color:var(--border-strong);" onclick="changeCartQty(${idx}, 1)" aria-label="افزایش تعداد ${escHtml(item.title)}">+</button>
         </div>
       </div>
     `;
@@ -1555,7 +1588,20 @@ function renderCart() {
 }
 
 function toggleCartDrawer(open) {
-  document.getElementById('cart-drawer-backdrop')?.classList.toggle('open', open);
+  const el = document.getElementById('cart-drawer-backdrop');
+  if (!el) return;
+  if (open) {
+    lastFocusedTrigger = document.activeElement;
+    el.classList.add('open');
+    const firstBtn = el.querySelector('button, [href], input, select');
+    if (firstBtn) setTimeout(() => firstBtn.focus({ preventScroll: true }), 20);
+  } else {
+    el.classList.remove('open');
+    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+      lastFocusedTrigger.focus({ preventScroll: true });
+      lastFocusedTrigger = null;
+    }
+  }
 }
 
 function sendCartToWhatsApp() {
@@ -1578,15 +1624,21 @@ function sendCartToWhatsApp() {
     `نحوه تسویه: ${settlement}`,
     `---`
   ];
-  let tw = 0, tp = 0;
+  let tw = 0, tp = 0, hasVar = false;
   state.cart.forEach(item => {
     const pr = computeProductPrice(item);
-    tw += item.weight * item.qty;
+    const hasW = Number(item.weight) > 0;
+    if (hasW) {
+      tw += item.weight * item.qty;
+    } else {
+      hasVar = true;
+    }
     if (pr.synced) tp += pr.total * item.qty;
-    const linePrice = pr.synced ? `${Math.round(pr.total * item.qty).toLocaleString()} تومان` : `اجرت همکار ${pr.wagePct}% (نرخ در انتظار بروزرسانی)`;
-    lines.push(`• ${item.title} (${item.qty} عدد | ${(item.weight * item.qty).toFixed(2)} گرم) — ${linePrice}`);
+    const weightInfo = hasW ? `${(item.weight * item.qty).toFixed(2)} گرم` : 'وزن استعلامی';
+    const linePrice = pr.synced ? `${Math.round(pr.total * item.qty).toLocaleString()} تومان` : `اجرت همکار ${pr.wagePct}% (${hasW ? 'نرخ در انتظار بروزرسانی' : 'تعیین نهایی پس از توزین'})`;
+    lines.push(`• ${item.title} (${item.qty} عدد | ${weightInfo}) — ${linePrice}`);
   });
-  lines.push(`---`, `وزن کل حواله: ${tw.toFixed(3)} گرم`);
+  lines.push(`---`, `وزن ثبت‌شده حواله: ${tw.toFixed(3)} گرم${hasVar ? ' + اقلام استعلامی' : ''}`);
   lines.push(`برآورد ریالی: ${state.gold18kRate ? Math.round(tp).toLocaleString() + ' تومان' : 'بر اساس مظنه لحظه‌ای هنگام تسویه'}`);
 
   window.open(`https://wa.me/${window.DILAN_BRAND.whatsappMain}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
@@ -1602,19 +1654,24 @@ function printProFormaInvoice() {
   const phone = document.getElementById('checkout-customer-phone')?.value || state.partner.phone || '—';
   const settlement = document.getElementById('settlement-method-select')?.value || 'طلای آبشده ۷۵۰ + اجرت همکار';
 
-  let tw = 0, tp = 0;
+  let tw = 0, tp = 0, hasVar = false;
   const rows = state.cart.map((item, i) => {
     const pr = computeProductPrice(item);
-    tw += item.weight * item.qty;
+    const hasW = Number(item.weight) > 0;
+    if (hasW) {
+      tw += item.weight * item.qty;
+    } else {
+      hasVar = true;
+    }
     if (pr.synced) tp += pr.total * item.qty;
     return `
       <tr style="border-bottom:1px solid var(--border-subtle);">
         <td style="padding:8px;" class="tnum">${toFaDigits(i + 1)}</td>
         <td style="padding:8px;">${escHtml(item.title)}</td>
         <td style="padding:8px;" class="tnum">${toFaDigits(item.qty)}</td>
-        <td style="padding:8px;" class="tnum">${formatGrams(item.weight * item.qty)}</td>
+        <td style="padding:8px;" class="tnum">${hasW ? formatGrams(item.weight * item.qty) : 'وزن استعلامی'}</td>
         <td style="padding:8px;" class="tnum">${toFaDigits(pr.wagePct)}٪</td>
-        <td style="padding:8px;" class="tnum">${pr.synced ? formatToman(pr.total * item.qty) : 'در حال بروزرسانی'}</td>
+        <td style="padding:8px;" class="tnum">${pr.synced ? formatToman(pr.total * item.qty) : (hasW ? 'در حال بروزرسانی' : 'پس از توزین')}</td>
       </tr>
     `;
   }).join('');
@@ -1637,8 +1694,8 @@ function printProFormaInvoice() {
         <tbody>${rows}</tbody>
       </table>
       <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:14px; font-weight:600;">
-        <span class="tnum">وزن کل: ${toFaDigits(tw.toFixed(3))} گرم</span>
-        <span class="tnum" style="color:var(--gold-primary);">جمع ریالی: ${state.gold18kRate ? formatToman(tp) : 'در حال بروزرسانی'}</span>
+        <span class="tnum">وزن ثبت‌شده: ${toFaDigits(tw.toFixed(3))} گرم${hasVar ? ' + اقلام استعلامی' : ''}</span>
+        <span class="tnum" style="color:var(--gold-ink);">جمع ریالی: ${state.gold18kRate ? formatToman(tp) : 'در حال بروزرسانی'}</span>
       </div>
     </div>
   `;
@@ -1679,12 +1736,77 @@ function renderFAQ() {
   `).join('');
 }
 
-/* --- Modals --- */
-function openModal(id) { document.getElementById(id)?.classList.add('open'); }
-function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+/* --- Modals & Accessibility Focus Restore --- */
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!lastFocusedTrigger || !document.querySelector('.backdrop.open')) {
+    lastFocusedTrigger = document.activeElement;
+  }
+  el.classList.add('open');
+  const firstFocus = el.querySelector('button, [href], input, select, textarea');
+  if (firstFocus) setTimeout(() => firstFocus.focus({ preventScroll: true }), 20);
+}
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('open');
+  if (!document.querySelector('.backdrop.open') && lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+    lastFocusedTrigger.focus({ preventScroll: true });
+    lastFocusedTrigger = null;
+  }
+}
 function closeVideoModal() {
   document.getElementById('atelier-video-el')?.pause();
   closeModal('video-modal');
+}
+
+/* --- Deferred Ambient Video & Pause Toggle --- */
+function initInlineAtelierVideo() {
+  const vid = document.getElementById('inline-atelier-video');
+  const toggleBtn = document.getElementById('atelier-video-toggle');
+  if (!vid || !vid.dataset.src) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bindVideo = () => {
+    if (!vid.getAttribute('src')) {
+      vid.src = vid.dataset.src;
+    }
+    if (reducedMotion) {
+      if (toggleBtn) toggleBtn.textContent = 'پخش ویدیو';
+      return;
+    }
+    vid.play().then(() => {
+      if (toggleBtn) toggleBtn.textContent = 'توقف ویدیو';
+    }).catch(() => {
+      if (toggleBtn) toggleBtn.textContent = 'پخش ویدیو';
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        bindVideo();
+      }
+    }, { rootMargin: '180px 0px' });
+    io.observe(vid);
+  } else {
+    window.addEventListener('load', bindVideo, { once: true });
+  }
+}
+
+function toggleInlineAtelierVideo() {
+  const vid = document.getElementById('inline-atelier-video');
+  const toggleBtn = document.getElementById('atelier-video-toggle');
+  if (!vid) return;
+  if (!vid.getAttribute('src') && vid.dataset.src) {
+    vid.src = vid.dataset.src;
+  }
+  if (vid.paused) {
+    vid.play().then(() => {
+      if (toggleBtn) toggleBtn.textContent = 'توقف ویدیو';
+    }).catch(() => {});
+  } else {
+    vid.pause();
+    if (toggleBtn) toggleBtn.textContent = 'پخش ویدیو';
+  }
 }
 
 /* --- Interactive Cursor Aura + Scroll Thread + Scroll Reveal --- */
@@ -1803,10 +1925,10 @@ function showPwaInstallBanner(isIosMode) {
   const sub = document.getElementById('pwa-banner-sub');
   const btn = document.getElementById('pwa-banner-install-btn');
   if (isIosMode) {
-    if (sub) sub.textContent = 'در سافاری روی صفحه اصلی آیفون اضافه کنید';
+    if (sub) sub.textContent = 'افزودن به صفحه اصلی آیفون';
     if (btn) btn.textContent = 'آموزش نصب';
   } else {
-    if (sub) sub.textContent = 'نصب روی گوشی برای دسترسی سریع به لیست همکاران';
+    if (sub) sub.textContent = 'دسترسی سریع به لیست همکاران';
     if (btn) btn.textContent = 'نصب';
   }
   banner.hidden = false;
@@ -1874,7 +1996,7 @@ async function triggerPwaInstall() {
       if (choice && choice.outcome === 'accepted') {
         hidePwaInstallBanner();
         setPwaInstallTriggersVisible(false);
-        showToast('در حال نصب وب‌اپ بنکداری دیلان...');
+        showToast('در حال نصب وب‌اپ بنکداری دیلان…');
       }
       deferredInstallPrompt = null;
       return;
@@ -1914,7 +2036,13 @@ function initPWA() {
     deferredInstallPrompt = event;
     setPwaInstallTriggersVisible(true);
     if (isMobileViewport()) {
-      showPwaInstallBanner(false);
+      const revealBannerOnScroll = () => {
+        if (window.scrollY > 280) {
+          showPwaInstallBanner(false);
+          window.removeEventListener('scroll', revealBannerOnScroll);
+        }
+      };
+      window.addEventListener('scroll', revealBannerOnScroll, { passive: true });
     }
   });
 
@@ -1927,7 +2055,12 @@ function initPWA() {
 
   if (isIosDevice() && !isInAppWebView()) {
     setPwaInstallTriggersVisible(true);
-    showPwaInstallBanner(true);
+    window.addEventListener('scroll', function showIosBannerLater() {
+      if (window.scrollY > 280) {
+        showPwaInstallBanner(true);
+        window.removeEventListener('scroll', showIosBannerLater);
+      }
+    }, { passive: true });
   } else if (isMobileViewport()) {
     setPwaInstallTriggersVisible(true);
   }
@@ -1980,22 +2113,25 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshAllPartnerViews();
   initScrollReveal();
   initInteractiveMotion();
+  initInlineAtelierVideo();
   initPWA();
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.backdrop.open').forEach(el => {
-      if (el.id === 'video-modal') {
+    const openBackdrop = document.querySelector('.backdrop.open');
+    if (openBackdrop) {
+      if (openBackdrop.id === 'video-modal') {
         closeVideoModal();
       } else {
-        el.classList.remove('open');
+        closeModal(openBackdrop.id);
       }
-    });
+    }
     toggleCartDrawer(false);
     toggleMobileNav(false);
   });
 
-  if (document.getElementById('hero-main-img')) {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.getElementById('hero-main-img') && !prefersReducedMotion) {
     setInterval(() => {
       selectHeroSlide((state.heroSlideIndex + 1) % window.DILAN_HERO_SLIDES.length);
     }, 7000);

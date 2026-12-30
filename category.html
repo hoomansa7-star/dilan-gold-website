@@ -28,6 +28,7 @@
   </script>
 </head>
 <body data-page="category">
+  <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
 
   <!-- Cursor Warm Gold Halo + Floating Gold Dust Motes -->
   <div id="cursor-aura" class="cursor-aura" aria-hidden="true"></div>
@@ -38,7 +39,7 @@
     <span class="gold-mote m4"></span>
   </div>
 
-  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <!-- 1. B2B PARTNER & GOLD BENCHMARK BAR -->
   <div class="market-bar">
@@ -47,13 +48,13 @@
         <span id="market-sync-dot" class="sync-dot" aria-hidden="true"></span>
         <span>مظنه ۱۸ عیار همکار:</span>
         <span id="ticker-gram18" class="ticker-updating tnum">نمایش پس از تایید</span>
-        <span id="ticker-rate-hint" class="hide-mobile" style="color:var(--text-muted); font-size:10px;">(ویژه همکاران)</span>
+        <span id="ticker-rate-hint" class="hide-mobile" style="color:var(--text-secondary); font-size:10.5px;">(ویژه همکاران)</span>
       </button>
 
       <div id="partner-bar-area" class="mode-inline-switch">
         <span class="partner-status-pill status-guest">حساب مهمان • قیمت قفل</span>
         <span class="mode-divider" aria-hidden="true"></span>
-        <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('register')">ثبت‌نام / ورود همکاران</button>
+        <button type="button" class="mode-link-btn active" onclick="openPartnerPortal('register')">ثبت‌نام همکاران</button>
       </div>
     </div>
   </div>
@@ -63,8 +64,8 @@
     <div class="container header-inner">
       <a href="index.html" class="brand-lockup">
         <div class="brand-logo-wrap">
-          <img src="assets/images/dilan-logo-gold.png" alt="لوگوی طلایی گالری دیلان" class="logo-img logo-dark-only">
-          <img src="assets/images/dilan-logo-black.png" alt="لوگوی گالری دیلان" class="logo-img logo-light-only">
+          <img src="assets/images/dilan-logo-gold.png" alt="لوگوی طلایی گالری دیلان" width="44" height="44" class="logo-img logo-dark-only">
+          <img src="assets/images/dilan-logo-black.png" alt="لوگوی گالری دیلان" width="44" height="44" class="logo-img logo-light-only">
         </div>
         <div class="brand-text-group">
           <span class="brand-title">گالری طلا دیلان</span>
@@ -82,49 +83,49 @@
 
       <div class="header-actions">
         <button type="button" class="ghost-icon-btn partner-header-cta" id="header-partner-btn" onclick="openPartnerPortal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span id="header-partner-label">پنل همکاران</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="header-partner-label">ثبت‌نام همکار</span>
         </button>
 
         <button type="button" class="ghost-icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="تغییر تم سفید و شب" title="تغییر تم">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <span class="hide-mobile" id="theme-label">تم شب</span>
         </button>
 
         <button type="button" class="ghost-icon-btn hide-mobile pwa-install-trigger" id="pwa-header-install-btn" onclick="triggerPwaInstall()" hidden title="نصب نسخه وب‌اپ دیلان روی گوشی">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
           <span>نصب اپ</span>
         </button>
 
         <button type="button" class="ghost-icon-btn cart-trigger" onclick="toggleCartDrawer(true)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span class="hide-mobile">حواله عمده</span>
           <span id="header-cart-count" class="cart-count-pill tnum">۰</span>
         </button>
 
-        <button type="button" class="ghost-icon-btn mobile-menu-btn" onclick="toggleMobileNav()" aria-label="منوی موبایل">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button type="button" class="ghost-icon-btn mobile-menu-btn" id="mobile-menu-toggle" onclick="toggleMobileNav()" aria-label="منوی موبایل" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </div>
 
     <div id="scroll-progress-thread" class="scroll-progress-thread" aria-hidden="true"></div>
 
-    <div id="mobile-nav-drawer" class="mobile-nav-drawer">
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="دسترسی سریع موبایل">
       <div class="mobile-nav-links">
         <a href="index.html">صفحه اصلی</a>
         <a href="index.html#categories" onclick="toggleMobileNav(false)">دسته‌بندی</a>
         <a href="index.html#catalog" onclick="toggleMobileNav(false)">آثار منتخب</a>
         <a href="index.html#onboarding" onclick="toggleMobileNav(false)">مراحل عضویت</a>
         <a href="index.html#studio" onclick="toggleMobileNav(false)">ابزارهای همکاران</a>
-        <button type="button" onclick="openPartnerPortal('register'); toggleMobileNav(false)">ثبت‌نام / تایید همکاران</button>
+        <button type="button" onclick="openPartnerPortal('register'); toggleMobileNav(false)">ثبت‌نام همکاران</button>
         <button type="button" onclick="openModal('sizer-modal'); toggleMobileNav(false)">جدول سایز انگشتر</button>
         <button type="button" class="pwa-install-trigger pwa-drawer-btn" onclick="triggerPwaInstall(); toggleMobileNav(false)" hidden>نصب وب‌اپ دیلان</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
+  <main id="main-content" tabindex="-1">
     <!-- 3. DEDICATED CATEGORY PAGE HERO -->
     <section class="cat-page-hero">
       <div class="container">
@@ -144,22 +145,22 @@
 
         <div class="cat-hero-card">
           <div class="cat-hero-media">
-            <img id="cat-hero-img" src="assets/images/products/dln-v112.jpg" alt="تصویر دسته‌بندی کلکسیون کارگاهی دیلان">
+            <img id="cat-hero-img" src="assets/images/products/dln-v112.jpg" alt="تصویر دسته‌بندی کلکسیون کارگاهی دیلان" width="144" height="144">
           </div>
 
           <div class="cat-hero-copy">
-            <span class="editorial-kicker" id="catalog-mode-eyebrow">پخش عمده کارگاهی • قیمت و اجرت ویژه همکاران تاییدشده</span>
             <div class="cat-hero-heading-row">
               <h1 id="cat-hero-title" class="cat-hero-title">همه آثار</h1>
-              <span id="cat-hero-sub" class="cat-hero-sub-badge">کلکسیون کامل</span>
+              <span id="cat-hero-sub" class="cat-hero-sub-text">کلکسیون کامل</span>
             </div>
+            <p class="meta-caption" id="catalog-mode-eyebrow" style="margin:4px 0 0;">پخش عمده کارگاهی • قیمت و اجرت ویژه همکاران تاییدشده</p>
             <p id="cat-hero-desc" class="cat-hero-desc">
-              کلکسیون کامل ۷۰ کد واقعی مصنوعات طلای ۱۸ عیار کارگاه دیلان جهت تأمین ویترین همکاران و طلافروشان.
+              کلکسیون کامل ۱۰۰ کد واقعی مصنوعات طلای ۱۸ عیار کارگاه دیلان شامل گردنبند، طوق لیزری، گوشواره و دستبندهای میوکی و مارشالی.
             </p>
             <div class="cat-hero-actions">
-              <span id="catalog-count-label" class="cat-count-chip tnum">۷۰ اثر</span>
-              <button type="button" id="catalog-rate-btn" class="btn-text-link" style="background:none; border-top:0; border-inline:0; cursor:pointer;" onclick="handleRateBarClick()">
-                ثبت‌نام برای مشاهده قیمت و اجرت
+              <span id="catalog-count-label" class="cat-count-chip tnum">۱۰۰ اثر</span>
+              <button type="button" id="catalog-rate-btn" class="btn-text-link" onclick="handleRateBarClick()">
+                ثبت‌نام برای مشاهده قیمت
               </button>
             </div>
           </div>
@@ -177,23 +178,32 @@
           <div id="catalog-tabs" class="filter-tabs-row" role="tablist" aria-label="انتخاب دسته‌بندی"></div>
 
           <div class="filter-controls-row">
-            <input type="search" id="search-input" class="input-field" placeholder="جستجوی مدل یا کد کار (مثلاً 012، V108، M1127)..." oninput="renderCatalog()">
+            <div>
+              <label for="search-input" class="sr-only">جستجوی مدل یا کد کار</label>
+              <input type="search" id="search-input" name="q" autocomplete="off" spellcheck="false" aria-label="جستجوی مدل یا کد کار" class="input-field" placeholder="جستجوی مدل یا کد کار (مثلاً T204، MY04، V112، میوکی، مارشالی)…" oninput="renderCatalog()">
+            </div>
 
-            <select id="weight-filter" class="select-field" onchange="renderCatalog()">
-              <option value="all">همه بازه‌های وزنی</option>
-              <option value="light">سبک ویترینی (زیر ۲ گرم)</option>
-              <option value="medium">میان‌وزن (۲ تا ۵ گرم)</option>
-              <option value="heavy">سنگین و سرویس (بالای ۵ گرم)</option>
-            </select>
+            <div>
+              <label for="weight-filter" class="sr-only">فیلتر بازه وزنی</label>
+              <select id="weight-filter" aria-label="فیلتر بازه وزنی" class="select-field" onchange="renderCatalog()">
+                <option value="all">همه بازه‌های وزنی</option>
+                <option value="light">سبک ویترینی (زیر ۲ گرم)</option>
+                <option value="medium">میان‌وزن (۲ تا ۵ گرم)</option>
+                <option value="heavy">سنگین و سرویس (بالای ۵ گرم)</option>
+              </select>
+            </div>
 
-            <select id="sort-select" class="select-field" onchange="renderCatalog()">
-              <option value="bestseller">مدل‌های پرتقاضای ویترین</option>
-              <option value="weight-asc">کمترین وزن پایه</option>
-              <option value="weight-desc">بیشترین وزن پایه</option>
-            </select>
+            <div>
+              <label for="sort-select" class="sr-only">مرتب‌سازی مدل‌ها</label>
+              <select id="sort-select" aria-label="مرتب‌سازی مدل‌ها" class="select-field" onchange="renderCatalog()">
+                <option value="bestseller">مدل‌های پرتقاضای ویترین</option>
+                <option value="weight-asc">کمترین وزن پایه</option>
+                <option value="weight-desc">بیشترین وزن پایه</option>
+              </select>
+            </div>
 
             <button type="button" id="ready-filter-btn" class="toggle-chip" onclick="toggleReadyOnly()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               <span>موجود برای ارسال امروز</span>
             </button>
           </div>
@@ -210,36 +220,36 @@
       <div class="footer-grid">
         <div>
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-            <img src="assets/images/dilan-logo-black.png" alt="گالری طلا دیلان" class="logo-light-only" style="width:44px; height:44px; object-fit:contain;">
-            <img src="assets/images/dilan-logo-gold.png" alt="گالری طلا دیلان" class="logo-dark-only" style="width:44px; height:44px; object-fit:contain;">
+            <img src="assets/images/dilan-logo-black.png" alt="گالری طلا دیلان" width="44" height="44" class="logo-light-only" style="width:44px; height:44px; object-fit:contain;">
+            <img src="assets/images/dilan-logo-gold.png" alt="گالری طلا دیلان" width="44" height="44" class="logo-dark-only" style="width:44px; height:44px; object-fit:contain;">
             <div>
               <div style="font-size:16px; font-weight:500; color:var(--text-primary);">گالری طلا دیلان</div>
             </div>
           </div>
-          <p style="font-size:12px; font-weight:300; line-height:1.9; color:var(--text-secondary);">
-            بنکداری، تولید و پخش مستقیم مصنوعات طلای ۱۸ عیار (۷۵۰)، کارهای لیزری تیراژی و شمش استاندارد با فاکتور رسمی اتحادیه ویژه همکاران سراسر کشور.
+          <p style="font-size:12px; line-height:1.9; color:var(--text-secondary);">
+            بنکداری و پخش مستقیم مصنوعات طلای ۱۸ عیار (۷۵۰) شامل گردنبند، طلای لیزری، گوشواره و دستبند با فاکتور رسمی اتحادیه.
           </p>
         </div>
 
         <div>
           <h4 style="color:var(--text-primary); margin:0 0 14px; font-size:12.5px; font-weight:600;">دسترسی همکاران</h4>
-          <ul style="list-style:none; margin:0; padding:0; display:grid; gap:10px; font-size:12px;">
+          <ul style="list-style:none; margin:0; padding:0; display:grid; gap:2px; font-size:12px;">
             <li><a href="index.html">صفحه اصلی بنکداری</a></li>
-            <li><a href="javascript:void(0)" onclick="openPartnerPortal('register')">ثبت‌نام واحد صنفی / ورود همکار</a></li>
+            <li><button type="button" class="footer-action-btn" onclick="openPartnerPortal('register')">ثبت‌نام واحد صنفی / ورود همکار</button></li>
             <li><a href="index.html#catalog">ویترین آثار منتخب</a></li>
             <li><a href="index.html#studio">ابزارهای کارگاهی و محاسبه آبشده</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('sizer-modal')">جدول سایز انگشتر (مرجع ویترین)</a></li>
-            <li class="pwa-install-trigger" hidden><a href="javascript:void(0)" onclick="triggerPwaInstall()">نصب وب‌اپ بنکداری روی گوشی</a></li>
+            <li><button type="button" class="footer-action-btn" onclick="openModal('sizer-modal')">جدول سایز انگشتر (مرجع ویترین)</button></li>
+            <li class="pwa-install-trigger" hidden><button type="button" class="footer-action-btn" onclick="triggerPwaInstall()">نصب وب‌اپ بنکداری روی گوشی</button></li>
           </ul>
         </div>
 
         <div>
           <h4 style="color:var(--text-primary); margin:0 0 14px; font-size:12.5px; font-weight:600;">تماس مستقیم بنکداری</h4>
           <ul style="list-style:none; margin:0; padding:0; display:grid; gap:10px; font-size:12px;" class="tnum">
-            <li><a href="tel:09122339790" class="ltr-num" dir="ltr">۰۹۱۲ ۲۳۳ ۹۷۹۰</a></li>
-            <li><a href="tel:09129548266" class="ltr-num" dir="ltr">۰۹۱۲ ۹۵۴ ۸۲۶۶</a></li>
-            <li><a href="tel:09184241025" class="ltr-num" dir="ltr">۰۹۱۸ ۴۲۴ ۱۰۲۵</a></li>
-            <li>اینستاگرام: <strong style="color:var(--gold-primary);" class="ltr-num" dir="ltr">@Dilan_gold_</strong></li>
+            <li><a href="tel:09122339790" class="ltr-num" dir="ltr" translate="no">۰۹۱۲ ۲۳۳ ۹۷۹۰</a></li>
+            <li><a href="tel:09129548266" class="ltr-num" dir="ltr" translate="no">۰۹۱۲ ۹۵۴ ۸۲۶۶</a></li>
+            <li><a href="tel:09184241025" class="ltr-num" dir="ltr" translate="no">۰۹۱۸ ۴۲۴ ۱۰۲۵</a></li>
+            <li>اینستاگرام: <strong style="color:var(--gold-ink);" class="ltr-num" dir="ltr" translate="no">@Dilan_gold_</strong></li>
             <li>شنبه تا پنج‌شنبه ۱۰ الی ۱۸:۳۰</li>
           </ul>
         </div>
@@ -247,16 +257,16 @@
         <div>
           <div style="background:var(--bg-elevated); border:1px solid var(--border-gold); border-radius:2px; padding:16px;">
             <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-              <img src="assets/images/dilan-location-pin.jpg" alt="لوکیشن دیلان" style="width:42px; height:42px; border-radius:2px; object-fit:cover;">
+              <img src="assets/images/dilan-location-pin.jpg" alt="لوکیشن گالری طلا دیلان در بازار تهران" width="42" height="42" loading="lazy" style="width:42px; height:42px; border-radius:2px; object-fit:cover;">
               <div>
                 <div style="font-size:13px; font-weight:500; color:var(--text-primary);">دفتر مرکزی و بنکداری دیلان</div>
-                <div style="font-size:11px; color:var(--gold-primary);">بازار بزرگ تهران</div>
+                <div style="font-size:11px; color:var(--gold-ink);">بازار بزرگ تهران</div>
               </div>
             </div>
             <p style="font-size:12px; color:var(--text-secondary); margin:0 0 12px; line-height:1.7;">
               تهران، بازار بزرگ، پاساژ دلگشا، طبقه سوم، پلاک ۸۴
             </p>
-            <a href="https://maps.google.com/?q=Tehran+Grand+Bazaar+Delgosha+Passage" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="width:100%;">
+            <a href="https://maps.google.com/?q=Tehran+Grand+Bazaar+Delgosha+Passage" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="width:100%;">
               مسیریابی روی نقشه
             </a>
           </div>
@@ -310,7 +320,7 @@
         </div>
       </div>
 
-      <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:11px; color:var(--text-muted);">
+      <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:11.5px; color:var(--text-muted);">
         <span>© ۱۴۰۵ گالری طلا دیلان</span>
         <span>سامانه بنکداری و پخش عمده منطبق با ضوابط اتحادیه طلا و جواهر تهران</span>
       </div>
@@ -318,21 +328,21 @@
   </footer>
 
   <!-- MODALS & WHOLESALE ORDER DRAWER -->
-  <div id="quickview-modal" class="backdrop" onclick="if(event.target===this) closeModal('quickview-modal')">
+  <div id="quickview-modal" class="backdrop" role="dialog" aria-modal="true" aria-label="جزئیات محصول" onclick="if(event.target===this) closeModal('quickview-modal')">
     <div class="modal-card">
-      <button type="button" class="ghost-icon-btn modal-close-floating" onclick="closeModal('quickview-modal')" aria-label="بستن">✕</button>
+      <button type="button" class="ghost-icon-btn modal-close-floating" onclick="closeModal('quickview-modal')" aria-label="بستن پنجره جزئیات">✕</button>
       <div id="quickview-content"></div>
     </div>
   </div>
 
   <!-- Ring Sizer Reference Modal -->
-  <div id="sizer-modal" class="backdrop" onclick="if(event.target===this) closeModal('sizer-modal')">
+  <div id="sizer-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sizer-modal-title" onclick="if(event.target===this) closeModal('sizer-modal')">
     <div class="modal-card" style="max-width:640px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 class="font-editorial" style="margin:0; font-size:20px; font-weight:500;">جدول و خط‌کش سایز استاندارد انگشتر</h3>
-        <button type="button" class="ghost-icon-btn" onclick="closeModal('sizer-modal')">✕</button>
+        <h3 id="sizer-modal-title" class="font-editorial" style="margin:0; font-size:20px; font-weight:500;">جدول و خط‌کش سایز استاندارد انگشتر</h3>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('sizer-modal')" aria-label="بستن جدول سایز">✕</button>
       </div>
-      <p style="font-size:13px; font-weight:300; color:var(--text-secondary); margin-top:0;">
+      <p style="font-size:13px; color:var(--text-secondary); margin-top:0;">
         جهت تطبیق سریع سایز جورسایز ویترین مغازه، قطر داخلی یا محیط حلقه را تنظیم کنید تا معادل ایران/اروپا و US نمایش داده شود.
       </p>
 
@@ -343,8 +353,8 @@
       <div style="margin-top:18px; display:grid; gap:14px;">
         <div>
           <div class="field-label">
-            <span>قطر داخلی انگشتر (میلی‌متر)</span>
-            <span id="sizer-mm-readout" class="tnum" style="color:var(--gold-primary);">۱۷.۵ میلی‌متر</span>
+            <label id="sizer-mm-label" for="sizer-mm-slider">قطر داخلی انگشتر (میلی‌متر)</label>
+            <span id="sizer-mm-readout" class="tnum" style="color:var(--gold-ink);">۱۷.۵ میلی‌متر</span>
           </div>
           <input type="range" id="sizer-mm-slider" min="14.1" max="22.0" step="0.2" value="17.5" oninput="updateRingSizer('mm')">
         </div>
@@ -352,75 +362,75 @@
         <div class="form-grid-2">
           <div>
             <label class="field-label" for="sizer-circumference">محیط حلقه (میلی‌متر)</label>
-            <input type="number" id="sizer-circumference" class="input-field tnum" value="55" min="44" max="70" oninput="updateRingSizer('circ')">
+            <input type="number" id="sizer-circumference" inputmode="numeric" autocomplete="off" class="input-field tnum" value="55" min="44" max="70" oninput="updateRingSizer('circ')">
           </div>
           <div style="background:var(--gold-soft); border:1px solid var(--border-gold); border-radius:2px; padding:12px; display:flex; flex-direction:column; justify-content:center;">
-            <div style="font-size:11px; color:var(--text-muted);">سایز استاندارد:</div>
-            <div id="sizer-result-readout" class="tnum" style="font-size:15px; font-weight:600; color:var(--gold-primary);">سایز ایران ۵۵ • US 7.25</div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">سایز استاندارد:</div>
+            <div id="sizer-result-readout" class="tnum" style="font-size:15px; font-weight:600; color:var(--gold-ink);">سایز ایران ۵۵ • US 7.25</div>
           </div>
         </div>
-        <p style="margin:0; font-size:11.5px; color:var(--text-muted); line-height:1.7;">
+        <p style="margin:0; font-size:11.5px; color:var(--text-secondary); line-height:1.7;">
           اندازه‌گیری محیط در مقیاس میلی‌متری به‌صورت استاندارد در واحدهای طلافروشی با ماندل دقیق انجام می‌شود.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Rate Editor Modal (Accessible once Partner is Approved) -->
-  <div id="rate-modal" class="backdrop" onclick="if(event.target===this) closeModal('rate-modal')">
+  <!-- Rate Editor Modal -->
+  <div id="rate-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="rate-modal-title" onclick="if(event.target===this) closeModal('rate-modal')">
     <div class="modal-card" style="max-width:480px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 class="font-editorial" style="margin:0; font-size:20px; font-weight:500;">تابلوی مظنه لحظه‌ای همکاران دیلان</h3>
-        <button type="button" class="ghost-icon-btn" onclick="closeModal('rate-modal')">✕</button>
+        <h3 id="rate-modal-title" class="font-editorial" style="margin:0; font-size:20px; font-weight:500;">تابلوی مظنه لحظه‌ای همکاران دیلان</h3>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('rate-modal')" aria-label="بستن تابلوی مظنه">✕</button>
       </div>
-      <p style="font-size:12.5px; font-weight:300; color:var(--text-secondary); margin-top:0;">
-        نرخ پایه فعلی در وضعیت <strong>«در حال بروزرسانی»</strong> است. به‌عنوان همکار تاییدشده، می‌توانید مظنه لحظه‌ای ۱۸ عیار خود را جهت برآورد پیش‌فاکتور ریالی وارد کنید.
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0;">
+        نرخ پایه فعلی در وضعیت <strong>«در حال بروزرسانی»</strong> است. به‌عنوان همکار تاییدشده، می‌توانید مظنه لحظه‌ای ۱۸ عیار خود را جهت برآورد پیش‌فاکتور وارد کنید.
       </p>
       <div style="display:grid; gap:12px;">
         <div>
           <label class="field-label" for="modal-rate-gram18">مظنه طلای ۱۸ عیار (هر گرم / تومان)</label>
-          <input type="number" id="modal-rate-gram18" class="input-field tnum" value="" placeholder="مثلاً 4850000" step="10000">
+          <input type="number" id="modal-rate-gram18" inputmode="numeric" autocomplete="off" class="input-field tnum" value="" placeholder="مثلاً 4850000" step="10000">
         </div>
         <div>
           <label class="field-label" for="modal-rate-buy18">نرخ خرید آبشده ۱۸ عیار همکار (اختیاری)</label>
-          <input type="number" id="modal-rate-buy18" class="input-field tnum" value="" placeholder="اختیاری" step="10000">
+          <input type="number" id="modal-rate-buy18" inputmode="numeric" autocomplete="off" class="input-field tnum" value="" placeholder="اختیاری" step="10000">
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
           <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyMarketRates()">اعمال نرخ مظنه</button>
-          <button type="button" class="btn btn-outline" onclick="resetMarketRates()">بازگشت به «در حال بروزرسانی»</button>
+          <button type="button" class="btn btn-outline" onclick="resetMarketRates()">بازگشت به حالت بروزرسانی</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- B2B Partner Registration, Verification & Status Portal Modal -->
-  <div id="b2b-modal" class="backdrop" onclick="if(event.target===this) closeModal('b2b-modal')">
+  <div id="b2b-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="b2b-modal-title" onclick="if(event.target===this) closeModal('b2b-modal')">
     <div class="modal-card" style="max-width:640px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <div>
-          <span class="editorial-kicker">سامانه همکاران صنف طلا و جواهر</span>
-          <h3 id="b2b-modal-title" class="font-editorial" style="margin:6px 0 0; font-size:20px; font-weight:500;">ثبت‌نام و احراز هویت واحدهای صنفی</h3>
+          <span class="meta-caption">سامانه همکاران صنف طلا و جواهر</span>
+          <h3 id="b2b-modal-title" class="font-editorial" style="margin:4px 0 0; font-size:20px; font-weight:500;">ثبت‌نام و احراز هویت واحدهای صنفی</h3>
         </div>
-        <button type="button" class="ghost-icon-btn" onclick="closeModal('b2b-modal')" aria-label="بستن">✕</button>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('b2b-modal')" aria-label="بستن پنل همکاران">✕</button>
       </div>
       <div id="b2b-modal-body"></div>
     </div>
   </div>
 
   <!-- Slide-Over Wholesale Order & Pro-Forma Drawer -->
-  <div id="cart-drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleCartDrawer(false)">
+  <div id="cart-drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" onclick="if(event.target===this) toggleCartDrawer(false)">
     <aside class="cart-drawer" aria-label="حواله سفارش عمده و پیش‌فاکتور همکاران">
       <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
         <div>
-          <h3 class="font-editorial" style="margin:0; font-size:18px; font-weight:500;">حواله عمده و پیش‌فاکتور</h3>
-          <div id="drawer-price-status" style="font-size:11px; color:var(--gold-primary); margin-top:2px;">
+          <h3 id="cart-drawer-title" class="font-editorial" style="margin:0; font-size:18px; font-weight:500;">حواله عمده و پیش‌فاکتور</h3>
+          <div id="drawer-price-status" style="font-size:11.5px; color:var(--gold-ink); margin-top:2px;">
             دسترسی قیمت: در انتظار تایید همکار
           </div>
         </div>
-        <button type="button" class="ghost-icon-btn" onclick="toggleCartDrawer(false)">✕</button>
+        <button type="button" class="ghost-icon-btn" onclick="toggleCartDrawer(false)" aria-label="بستن سبد حواله">✕</button>
       </div>
 
-      <div id="cart-items-list" style="display:grid; gap:12px; padding-block:16px; flex:1;"></div>
+      <div id="cart-items-list" style="display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:12px; padding-block:16px; flex:1;"></div>
 
       <div style="border-top:1px solid var(--border-subtle); padding-top:14px; display:grid; gap:12px;">
         <div>
@@ -434,7 +444,7 @@
         <div style="background:var(--bg-surface); border-radius:2px; padding:12px; display:grid; gap:6px; font-size:12px;">
           <div style="display:flex; justify-content:space-between;">
             <span>جمع وزن سفارش (۷۵۰):</span>
-            <strong id="drawer-total-weight" class="tnum" style="color:var(--gold-primary);">۰.۰۰۰ گرم</strong>
+            <strong id="drawer-total-weight" class="tnum" style="color:var(--gold-ink);">۰.۰۰۰ گرم</strong>
           </div>
           <div style="display:flex; justify-content:space-between;">
             <span>وضعیت حداقل سفارش (۱۰ گرم):</span>
@@ -442,29 +452,35 @@
           </div>
           <div style="display:flex; justify-content:space-between; font-size:13px; padding-top:6px; border-top:1px dashed var(--border-subtle);">
             <strong>مبلغ کل برآوردی:</strong>
-            <strong id="drawer-total-price" class="tnum" style="color:var(--gold-primary);">پس از تایید همکار</strong>
+            <strong id="drawer-total-price" class="tnum" style="color:var(--gold-ink);">پس از تایید همکار</strong>
           </div>
         </div>
 
-        <input type="text" id="checkout-customer-name" class="input-field" placeholder="نام گالری / واحد صنفی">
-        <input type="tel" id="checkout-customer-phone" class="input-field tnum" placeholder="شماره تماس مدیر (۰۹۱۲...)">
+        <div>
+          <label for="checkout-customer-name" class="sr-only">نام گالری یا واحد صنفی</label>
+          <input type="text" id="checkout-customer-name" name="shopName" autocomplete="organization" class="input-field" placeholder="نام گالری یا واحد صنفی…">
+        </div>
+        <div>
+          <label for="checkout-customer-phone" class="sr-only">شماره همراه مدیر</label>
+          <input type="tel" id="checkout-customer-phone" name="shopPhone" autocomplete="tel" inputmode="tel" spellcheck="false" class="input-field tnum" placeholder="شماره تماس مدیر (۰۹۱۲…)">
+        </div>
 
         <button type="button" class="btn btn-primary" onclick="sendCartToWhatsApp()">
-          ارسال حواله عمده در واتساپ دیلان
+          ارسال حواله در واتساپ
         </button>
         <button type="button" class="btn btn-outline btn-sm" onclick="printProFormaInvoice()">
-          پیش‌نمایش برگه پیش‌فاکتور بنکداری
+          پیش‌نمایش برگه پیش‌فاکتور
         </button>
       </div>
     </aside>
   </div>
 
   <!-- Printable Pro-Forma Invoice Modal -->
-  <div id="invoice-modal" class="backdrop" onclick="if(event.target===this) closeModal('invoice-modal')">
+  <div id="invoice-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title" onclick="if(event.target===this) closeModal('invoice-modal')">
     <div class="modal-card" style="max-width:680px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 class="font-editorial" style="margin:0; font-size:19px; font-weight:500;">پیش‌فاکتور رسمی حواله همکاران دیلان</h3>
-        <button type="button" class="ghost-icon-btn" onclick="closeModal('invoice-modal')">✕</button>
+        <h3 id="invoice-modal-title" class="font-editorial" style="margin:0; font-size:19px; font-weight:500;">پیش‌فاکتور رسمی حواله همکاران دیلان</h3>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('invoice-modal')" aria-label="بستن پیش‌فاکتور">✕</button>
       </div>
       <div id="invoice-preview-body"></div>
       <div style="display:flex; gap:10px; margin-top:16px;">
@@ -480,7 +496,7 @@
       <img src="assets/icons/icon-192.png" alt="آیکون گالری طلا دیلان" width="40" height="40">
       <div>
         <div class="pwa-banner-title">اپلیکیشن بنکداری دیلان</div>
-        <div id="pwa-banner-sub" class="pwa-banner-sub">نصب روی گوشی برای دسترسی سریع به لیست همکاران</div>
+        <div id="pwa-banner-sub" class="pwa-banner-sub">دسترسی سریع به لیست همکاران</div>
       </div>
     </div>
     <div class="pwa-banner-actions">
@@ -490,14 +506,14 @@
   </div>
 
   <!-- Manual / iOS PWA Install Guide Modal -->
-  <div id="pwa-install-modal" class="backdrop" onclick="if(event.target===this) closeModal('pwa-install-modal')">
+  <div id="pwa-install-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" onclick="if(event.target===this) closeModal('pwa-install-modal')">
     <div class="modal-card" style="max-width:480px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="assets/icons/icon-192.png" alt="طلای دیلان" style="width:36px; height:36px; border-radius:6px; border:1px solid var(--border-gold);">
-          <h3 class="font-editorial" style="margin:0; font-size:19px; font-weight:500;">نصب وب‌اپ بنکداری دیلان روی گوشی</h3>
+          <img src="assets/icons/icon-192.png" alt="طلای دیلان" width="36" height="36" style="width:36px; height:36px; border-radius:6px; border:1px solid var(--border-gold);">
+          <h3 id="pwa-modal-title" class="font-editorial" style="margin:0; font-size:19px; font-weight:500;">نصب وب‌اپ بنکداری دیلان روی گوشی</h3>
         </div>
-        <button type="button" class="ghost-icon-btn" onclick="closeModal('pwa-install-modal')" aria-label="بستن">✕</button>
+        <button type="button" class="ghost-icon-btn" onclick="closeModal('pwa-install-modal')" aria-label="بستن راهنمای نصب">✕</button>
       </div>
       <div id="pwa-install-guide-body"></div>
       <div style="margin-top:16px; display:flex; justify-content:flex-end;">
