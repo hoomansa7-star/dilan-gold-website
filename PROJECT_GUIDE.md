@@ -1,6 +1,6 @@
-# راهنمای جامع و تاریخچه پروژه (0 تا 100) — وب‌سایت گالری طلا دیلان
+# راهنمای جامع و تاریخچه پروژه (0 تا 100) — وب‌سایت بنکداری دیلان
 
-این سند به‌عنوان نقشه راه فنی و پرونده کامل پروژه (`dilan-gold-website`) نوشته شده است تا در هر سیستم جدیدی پس از `git pull`، توسعه‌دهنده یا دستیار هوش مصنوعی بلافاصله ساختار، تاریخچه تغییرات، وضعیت سرویس‌های بیرونی و ادامه مسیر را بداند.
+این سند به‌عنوان نقشه راه فنی و پرونده کامل پروژه (`dilanbonak` در مخزن `dilan-gold-website`) نوشته شده است تا در هر سیستم جدیدی پس از `git pull`، توسعه‌دهنده یا دستیار هوش مصنوعی بلافاصله ساختار، تاریخچه تغییرات، وضعیت سرویس‌های بیرونی و ادامه مسیر را بداند.
 
 ---
 
@@ -13,10 +13,10 @@
 
 ### تفکیک مهم بین دو پروژه دیلان در حساب کلود
 برای جلوگیری از اشتباه در سیستم بعدی به این تفکیک دقت کنید:
-1. **این پروژه (`dilan-gold-website`):**
+1. **این پروژه (`dilanbonak`):**
    - ریپو: `hoomansa7-star/dilan-gold-website`
-   - پروژه Vercel: `dilan-gold-website` (`prj_AA23cQk1ou7MVRhOzAi3gtGD4b5h`)
-   - نقش: وب‌سایت **ویترین عمومی، کاتالوگ، آتلیه لیزر و سفارش واتساپی**.
+   - پروژه Vercel: `dilanbonak` (`prj_AA23cQk1ou7MVRhOzAi3gtGD4b5h`) — آدرس رسمی عمومی: `https://dilanbonak.vercel.app` (آدرس قبلی `dilan-gold-website.vercel.app` حذف شده است)
+   - نقش: وب‌سایت **پلتفرم بنکداری، پخش عمده، کاتالوگ، آتلیه لیزر و ثبت حواله همکاران**.
    - متغیر محیطی Vercel: در حال حاضر خالی (`envs: []`) و **به Supabase متصل نیست**.
 2. **پروژه مجزای کارگاه و حسابداری (`dilan-gold`):**
    - پروژه Vercel جداگانه: `dilan-gold` (`prj_W8eL7X447frxHhcFgKcagfZ2XBbN`)
@@ -36,8 +36,8 @@
 | `assets/css/style.css` | دیزاین سیستم کامل: متغیرهای تم سفید پرسلین (`#FDFCF9`) و تم شب (`#0B0A08`)، پترن و ذرات طلایی، هاله دنبال‌کننده موس، طاق هیرو، مدالیون‌ها، کارت‌های `4:5`، استایل ریسپانسیو موبایل، کنترل `safe-area` و بنر/مودال PWA. |
 | `assets/css/fonts.css` | `@font-face` تمام فونت‌های محلی (`IBM Plex Sans Arabic`, `Jost`, `Vazirmatn`, `Amiri`, `Estedad`, `Cormorant Garamond`). |
 | `manifest.webmanifest` | فایل مانیفست استاندارد PWA (`display: standalone`, `dir: rtl`, `lang: fa`, آیکون‌های `any` و `maskable` و ۴ `shortcuts`). |
-| `DESIGN.md` | سند رسمی سیستم طراحی گالری طلا دیلان (برگرفته از `awesome-design` با الگوی حاشیه‌های خطی YSL + Refined RTL و توکن‌های رنگ تاییدشده WCAG AA). |
-| `sw.js` | سرویس‌ورکر PWA (`CACHE_NAME = 'dilan-gold-pwa-v6'`): پیش‌کش پوسته اصلی، Network-First برای صفحات HTML (با پشتیبانی از cleanUrls مثل `/category` و `/category.html`)، Cache-First برای فونت/تصویر/آیکون، و Stale-While-Revalidate برای CSS/JS/Manifest (با رد کردن درخواست‌های ویدیو و `Range`). |
+| `DESIGN.md` | سند رسمی سیستم طراحی بنکداری دیلان (برگرفته از `awesome-design` با الگوی حاشیه‌های خطی YSL + Refined RTL و توکن‌های رنگ تاییدشده WCAG AA). |
+| `sw.js` | سرویس‌ورکر PWA (`CACHE_NAME = 'dilan-gold-pwa-v8'`): پیش‌کش پوسته اصلی، Network-First برای صفحات HTML (با پشتیبانی از cleanUrls مثل `/category` و `/category.html`)، اسکریپت‌ها، استایل‌ها و مانیفست (نسخه `?v=13`)، و Cache-First برای فونت/تصویر/آیکون (با رد کردن درخواست‌های ویدیو و `Range`). |
 | `assets/icons/` | آیکون‌های تولیدشده از لوگوی طلایی دیلان: `icon-192.png`، `icon-512.png`، `icon-maskable-192.png`، `icon-maskable-512.png`، `apple-touch-icon.png` (`180×180`). |
 | `assets/images/` و `assets/video/` | ۲۰ تصویر محصولات/دسته‌ها/لوگوها + ۱ فایل SVG شمش + ویدیوی کارگاه `dilan-atelier.mp4`. |
 | `vercel.json` | پیکربندی Vercel: `cleanUrls: true`، `trailingSlash: false`، هدر عدم کش روی `/sw.js`، MIME و کش `/manifest.webmanifest`، کش طولانی فونت‌ها/تصاویر/آیکون‌ها و هدرهای امنیتی. |
@@ -101,7 +101,11 @@
 - بهینه‌سازی بدون تغییر فایل‌های اصلی پوشه `C:\Users\Hooman\Desktop\Dilan\عکس محصول` (کاهش حجم از `۲۷.۵۹ مگابایت` به `۱.۴ مگابایت` در ابعاد `960×1280` JPEG داخل `assets/images/products/`).
 - افزودن ۸ طوق لیزری تمام‌طلا (`DLN-T201` تا `DLN-T208`)، ۱۲ دستبند مارشالی و کریستالی (`DLN-MR01` تا `DLN-MR12`) و ۱۰ دستبند منجوق‌بافت میوکی با پلاک ۱۸ عیار (`DLN-MY01` تا `DLN-MY10`) با برچسب صادقانه `وزن استعلامی` تا زمان توزین سری.
 - تنظیم ویترین صفحه اصلی روی ۱۲ اثر منتخب (۳ اثر از هر ۴ دسته‌بندی اصلی) و به‌روزرسانی اسلایدر هیرو با `dln-t204.jpg`.
-3. **اتصال Vercel و دسترسی عمومی:** پروژه روی Vercel (`dilan-gold-website`) از شاخه `main` گیت‌هاب خودکار دیپلوی می‌شود. توجه کنید که طبق تنظیمات پروژه در Vercel، در حال حاضر `ssoProtection` برای دامنه‌های پیش‌فرض `vercel.app` فعال است (`all_except_custom_domains`)؛ برای اینکه مشتریان عموم بدون لاگین Vercel به سایت و فایل‌های PWA دسترسی داشته باشند، باید یا **دامنه اختصاصی (Custom Domain)** متصل شود یا **Vercel Authentication / Deployment Protection** در داشبورد Vercel غیرفعال گردد.
+
+### فاز ۱۳ — تغییر برند به «بنکداری دیلان» و انتقال دامنه به `dilanbonak.vercel.app`
+- یکپارچه‌سازی کامل نام برند به **«بنکداری دیلان»** در تایتل صفحات، هدر، فوتر، کپی‌رایت، مانیفست PWA، متون فاکتور/واتساپ و مستندات (`?v=13` و `dilan-gold-pwa-v8`).
+- تغییر نام پروژه در Vercel از `dilan-gold-website` به `dilanbonak`، فعال‌سازی دامنه عمومی `https://dilanbonak.vercel.app` و حذف کامل دامنه قبلی `dilan-gold-website.vercel.app` (پس از عدم‌پذیرش `_` توسط استاندارد DNS و Vercel در `dilan_bonak.vercel.app`).
+3. **اتصال Vercel و دسترسی عمومی:** پروژه روی Vercel (`dilanbonak`) از شاخه `main` گیت‌هاب خودکار روی `https://dilanbonak.vercel.app` دیپلوی می‌شود (آدرس قبلی `dilan-gold-website.vercel.app` حذف شده و خطای `404` برمی‌گرداند).
 4. **چیزهایی که هنوز متصل/فعال نشده‌اند (ادامه مسیر پیشنهادی):**
    - اتصال به **وب‌سرویس نرخ لحظه‌ای طلای ۱۸ عیار** (در حال حاضر قیمت‌ها عمداً `در حال بروزرسانی` هستند تا نرخ واقعی متصل شود یا کاربر نرخ دستی وارد کند).
    - اتصال اختیاری کاتالوگ/موجودی یا ثبت سفارش واقعی به بک‌اند یا پروژه Supabase کارگاه (`rqpgxazxfkoajguuzyao` — جدول `showcase_items`).
