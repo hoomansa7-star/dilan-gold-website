@@ -4,7 +4,7 @@
    - Cache-first for immutable fonts, icons & product photos
    ========================================================================== */
 
-const CACHE_NAME = 'dilan-gold-pwa-v9';
+const CACHE_NAME = 'dilan-gold-pwa-v10';
 
 const CORE_ASSETS = [
   './',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './assets/css/style.css?v=14',
   './assets/css/fonts.css',
-  './assets/js/data.js?v=14',
+  './assets/js/data.js?v=15',
   './assets/js/app.js?v=14',
   './assets/images/dilan-logo-gold.png',
   './assets/images/dilan-logo-black.png',
